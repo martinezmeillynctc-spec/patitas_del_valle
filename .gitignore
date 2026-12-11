@@ -1,0 +1,28 @@
+# Entornos virtuales
+vpatitas_del_valle/
+venv/
+env/
+
+# Archivos de Python
+__pycache__/
+*.py[cod]
+
+# Base de datos local
+db.sqlite3
+
+# Archivos multimedia subidos por usuarios
+media/
+
+# Archivos estáticos recopilados
+staticfiles/
+
+# Configuraciones locales y secretos
+.env
+
+# Archivos de editores
+.vscode/
+.idea/
+
+# Archivos del sistema operativo
+.DS_Store
+Thumbs.db
