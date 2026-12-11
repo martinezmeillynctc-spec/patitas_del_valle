@@ -1,33 +1,132 @@
 
 {% extends 'base.html' %}
+{% load static %}
 
 {% block titulo %}
     Inicio | Patitas del Valle
 {% endblock %}
 
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'css/inicio.css' %}">
+{% endblock %}
+
 {% block contenido %}
 
-    <section>
-        <h2>Bienvenido a Patitas del Valle</h2>
+<section class="portada-inicio">
 
-        <p>
-            Un espacio dedicado al cuidado, bienestar y protección
-            de nuestras mascotas.
+    <div class="portada-texto">
+
+        <span class="portada-etiqueta">
+            Cuidado, amor y bienestar
+        </span>
+
+        <h1>
+            Todo lo que tu mascota necesita para ser feliz
+        </h1>
+
+        <p class="portada-descripcion">
+            En Patitas del Valle nos dedicamos al bienestar de tus
+            compañeros de vida. Encuentra productos y servicios
+            pensados para cuidar de quienes más quieres.
         </p>
 
         {% if user.is_authenticated %}
-            <h3>¡Hola, {{ user.first_name|default:user.username }}!</h3>
 
-            <p>Nos alegra tenerte de nuevo.</p>
-        {% else %}
+            <h2>
+                ¡Hola, {{ user.first_name|default:user.username }}!
+            </h2>
+
             <p>
-                Regístrate o inicia sesión para acceder a tu cuenta.
+                Nos alegra tenerte de nuevo.
+                Descubre todo lo que tenemos para tus mascotas.
             </p>
 
-            <a href="{% url 'registro' %}">Crear una cuenta</a>
+            <div class="portada-botones">
+                <a href="{% url 'listar_productos' %}" class="boton-principal">
+                    Explorar catálogo
+                    <span>→</span>
+                </a>
 
-            <a href="{% url 'iniciar_sesion' %}">Iniciar sesión</a>
+                <a href="{% url 'listar_citas' %}" class="boton-secundario">
+                    Mis citas
+                </a>
+            </div>
+
+        {% else %}
+
+            <p class="portada-mensaje">
+                ¡Tu mascota merece lo mejor! Conoce nuestra comunidad.
+            </p>
+
+            <div class="portada-botones">
+                <a href="{% url 'listar_productos' %}" class="boton-principal">
+                    Explorar catálogo
+                    <span>→</span>
+                </a>
+
+                <a href="{% url 'registro' %}" class="boton-secundario">
+                    Crear una cuenta
+                </a>
+            </div>
+
         {% endif %}
-    </section>
+
+        <div class="portada-destacados">
+            <div class="destacado">
+                <span class="destacado-icono">♥</span>
+                <span>Cuidado con amor</span>
+            </div>
+
+            <div class="destacado">
+                <span class="destacado-icono">✿</span>
+                <span>Bienestar animal</span>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="portada-fotografia">
+
+        <div class="fotografia-marco">
+            <img
+                src="{% static 'img/fondo_inicio_patitas.jpg' %}"
+                alt="Perrito de Patitas del Valle"
+                class="fotografia-perrito"
+            >
+        </div>
+
+        <div class="etiqueta-fotografia">
+            <span class="etiqueta-corazon">♥</span>
+            <div>
+                <strong>Amor incondicional</strong>
+                <p>Ellos son parte de nuestra familia</p>
+            </div>
+        </div>
+
+    </div>
+
+</section>
+
+<section class="beneficios-inicio">
+
+    <article class="beneficio">
+        <span class="beneficio-icono">🐾</span>
+        <h3>Productos</h3>
+        <p>Encuentra lo necesario para consentir a tu mascota.</p>
+    </article>
+
+    <article class="beneficio">
+        <span class="beneficio-icono">♡</span>
+        <h3>Servicios</h3>
+        <p>Opciones para acompañar su cuidado y bienestar.</p>
+    </article>
+
+    <article class="beneficio">
+        <span class="beneficio-icono">✿</span>
+        <h3>Citas</h3>
+        <p>Organiza la atención de tus compañeros de vida.</p>
+    </article>
+
+</section>
 
 {% endblock %}
