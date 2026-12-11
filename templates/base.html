@@ -16,8 +16,16 @@
         <nav>
             <a href="{% url 'inicio' %}">Inicio</a>
 
+            <a href="{% url 'listar_productos' %}">Catálogo</a>
+
+            <a href="{% url 'ver_carrito' %}">
+                Carrito ({{ carrito_cantidad }})
+            </a>
+
             {% if user.is_authenticated %}
-                <span>Hola, {{ user.first_name|default:user.username }}</span>
+                <span>
+                    Hola, {{ user.first_name|default:user.username }}
+                </span>
 
                 <form method="POST" action="{% url 'cerrar_sesion' %}">
                     {% csrf_token %}
@@ -31,6 +39,7 @@
     </header>
 
     <main>
+
         {% if messages %}
             {% for mensaje in messages %}
                 <p>{{ mensaje }}</p>
@@ -39,10 +48,10 @@
 
         {% block contenido %}
         {% endblock %}
+
     </main>
 
     <footer>
-        <p>Patitas del Valle - Cuidamos a quienes nos acompañan.</p>
     </footer>
 
 </body>

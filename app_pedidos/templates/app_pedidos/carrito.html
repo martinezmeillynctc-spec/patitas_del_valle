@@ -1,0 +1,122 @@
+
+{% extends "base.html" %}
+
+{% block titulo %}Mi carrito{% endblock %}
+
+{% block contenido %}
+
+<section class="carrito-contenedor">
+
+    <h1>Mi carrito de compras</h1>
+
+    {% if items %}
+
+        <div class="carrito-lista">
+
+            {% for item in items %}
+
+                <article class="carrito-producto">
+
+                    <div class="carrito-imagen">
+                        {% if item.producto.imagen %}
+                            <img
+                                src="{{ item.producto.imagen.url }}"
+                                alt="{{ item.producto.nombre }}"
+                            >
+                        {% else %}
+                            <p>Sin imagen</p>
+                        {% endif %}
+                    </div>
+
+                    <div class="carrito-informacion">
+
+                        <h2>{{ item.producto.nombre }}</h2>
+
+                        <p>
+                            Precio unitario:
+                            ${{ item.producto.precio|floatformat:2 }}
+                        </p>
+
+                        <p>
+                            Subtotal:
+                            ${{ item.subtotal|floatformat:2 }}
+                        </p>
+
+                        <form
+                            method="POST"
+                            action="{% url 'actualizar_carrito' item.producto.id %}"
+                        >
+                            {% csrf_token %}
+
+                            <label for="cantidad-{{ item.producto.id }}">
+                                Cantidad:
+                            </label>
+
+                            <input
+                                type="number"
+                                id="cantidad-{{ item.producto.id }}"
+                                name="cantidad"
+                                value="{{ item.cantidad }}"
+                                min="1"
+                                max="{{ item.producto.stock }}"
+                                required
+                            >
+
+                            <button type="submit">
+                                Actualizar
+                            </button>
+                        </form>
+
+                        <form
+                            method="POST"
+                            action="{% url 'quitar_del_carrito' item.producto.id %}"
+                        >
+                            {% csrf_token %}
+
+                            <button type="submit">
+                                Quitar producto
+                            </button>
+                        </form>
+
+                    </div>
+
+                </article>
+
+            {% endfor %}
+
+        </div>
+
+        <div class="carrito-resumen">
+
+            <h2>Resumen de compra</h2>
+
+            <p>
+                Total:
+                <strong>${{ total|floatformat:2 }}</strong>
+            </p>
+
+            <form method="POST" action="{% url 'vaciar_carrito' %}">
+                {% csrf_token %}
+
+                <button type="submit">
+                    Vaciar carrito
+                </button>
+            </form>
+
+        </div>
+
+    {% else %}
+
+        <div class="carrito-vacio">
+
+            <h2>Tu carrito está vacío</h2>
+
+            <p>Aún no has agregado productos a tu carrito.</p>
+
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,78 @@
+
+{% extends "base.html" %}
+
+{% block titulo %}Catálogo de productos{% endblock %}
+
+{% block contenido %}
+
+<section class="container py-4">
+
+    <h1 class="mb-4">Nuestro catálogo</h1>
+
+    <p>Encuentra productos para el cuidado y bienestar de tus mascotas.</p>
+
+    {% if productos %}
+
+        <div class="row g-4">
+
+            {% for producto in productos %}
+
+                <div class="col-md-6 col-lg-4">
+
+                    <article class="card h-100 shadow-sm">
+
+                        {% if producto.imagen %}
+                            <img
+                                src="{{ producto.imagen.url }}"
+                                class="card-img-top"
+                                alt="{{ producto.nombre }}"
+                            >
+                        {% endif %}
+
+                        <div class="card-body">
+
+                            <h2 class="card-title h5">
+                                {{ producto.nombre }}
+                            </h2>
+
+                            <p class="text-muted">
+                                {{ producto.categoria.nombre }}
+                            </p>
+
+                            <p class="card-text">
+                                {{ producto.descripcion|truncatewords:20 }}
+                            </p>
+
+                            <p class="fw-bold">
+                                ${{ producto.precio|floatformat:2 }}
+                            </p>
+
+                            <a
+                                href="{% url 'detalle_producto' producto.id %}"
+                                class="btn btn-primary"
+                            >
+                                Ver detalles
+                            </a>
+
+                        </div>
+
+                    </article>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="alert alert-info">
+            Actualmente no hay productos disponibles.
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}
+    

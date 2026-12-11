@@ -7,6 +7,7 @@ from django.db.models.deletion import ProtectedError
 
 from app_catalogo.models import Categoria, Producto
 from .models import Pedido, DetallePedido
+from django.urls import reverse
 
 
 @pytest.mark.django_db
@@ -206,3 +207,249 @@ def test_pedido_muestra_su_numero_y_cliente():
     )
 
     assert str(pedido) == f'Pedido #{pedido.id} de cliente8'
+
+
+# Crea un producto para las pruebas del carrito.
+@pytest.fixture
+def producto_carrito(db):
+    categoria = Categoria.objects.create(
+        nombre="Productos para carrito"
+    )
+
+    return Producto.objects.create(
+        nombre="Producto de prueba",
+        descripcion="Producto para probar el carrito",
+        precio=Decimal("10000.00"),
+        stock=10,
+        categoria=categoria,
+        disponible=True
+    )
+
+
+# Guarda un producto y su cantidad directamente en la sesión.
+def guardar_producto_en_carrito(client, producto_id, cantidad):
+    session = client.session
+    session["carrito"] = {
+        str(producto_id): cantidad
+    }
+    session.save()
+
+
+# Comprueba que se muestra la página del carrito.
+@pytest.mark.django_db
+def test_ver_carrito(client):
+    respuesta = client.get(reverse("ver_carrito"))
+
+    assert respuesta.status_code == 200
+    assert "app_pedidos/carrito.html" in [
+        plantilla.name for plantilla in respuesta.templates
+    ]
+
+
+# Comprueba que se puede agregar un producto al carrito.
+@pytest.mark.django_db
+def test_agregar_producto_al_carrito(client, producto_carrito):
+    respuesta = client.post(
+        reverse("agregar_al_carrito", args=[producto_carrito.id]),
+        {"cantidad": 2}
+    )
+
+    assert respuesta.status_code == 302
+
+    session = client.session
+
+    assert session["carrito"][str(producto_carrito.id)] == 2
+
+
+# Comprueba que no se pueden agregar cantidades mayores al inventario.
+@pytest.mark.django_db
+def test_no_agregar_producto_superando_stock(client, producto_carrito):
+    respuesta = client.post(
+        reverse("agregar_al_carrito", args=[producto_carrito.id]),
+        {"cantidad": 11}
+    )
+
+    assert respuesta.status_code == 302
+
+    session = client.session
+
+    assert str(producto_carrito.id) not in session.get("carrito", {})
+
+
+# Comprueba que una cantidad igual a cero no se agrega.
+@pytest.mark.django_db
+def test_no_agregar_cantidad_cero(client, producto_carrito):
+    respuesta = client.post(
+        reverse("agregar_al_carrito", args=[producto_carrito.id]),
+        {"cantidad": 0}
+    )
+
+    assert respuesta.status_code == 302
+    assert respuesta.url == reverse(
+        "detalle_producto",
+        args=[producto_carrito.id]
+    )
+
+    session = client.session
+
+    assert str(producto_carrito.id) not in session.get("carrito", {})
+
+
+# Comprueba que se puede actualizar la cantidad de un producto.
+@pytest.mark.django_db
+def test_actualizar_cantidad_del_carrito(client, producto_carrito):
+    guardar_producto_en_carrito(
+        client,
+        producto_carrito.id,
+        2
+    )
+
+    respuesta = client.post(
+        reverse("actualizar_carrito", args=[producto_carrito.id]),
+        {"cantidad": 5}
+    )
+
+    assert respuesta.status_code == 302
+
+    session = client.session
+
+    assert session["carrito"][str(producto_carrito.id)] == 5
+
+
+# Comprueba que no se puede actualizar una cantidad superior al stock.
+@pytest.mark.django_db
+def test_no_actualizar_cantidad_superior_al_stock(client, producto_carrito):
+    guardar_producto_en_carrito(
+        client,
+        producto_carrito.id,
+        2
+    )
+
+    respuesta = client.post(
+        reverse("actualizar_carrito", args=[producto_carrito.id]),
+        {"cantidad": 15}
+    )
+
+    assert respuesta.status_code == 302
+
+    session = client.session
+
+    assert session["carrito"][str(producto_carrito.id)] == 2
+
+
+# Comprueba que actualizar la cantidad a cero retira el producto.
+@pytest.mark.django_db
+def test_actualizar_cantidad_cero_retira_producto(client, producto_carrito):
+    guardar_producto_en_carrito(
+        client,
+        producto_carrito.id,
+        2
+    )
+
+    respuesta = client.post(
+        reverse("actualizar_carrito", args=[producto_carrito.id]),
+        {"cantidad": 0}
+    )
+
+    assert respuesta.status_code == 302
+
+    session = client.session
+
+    assert str(producto_carrito.id) not in session.get("carrito", {})
+
+
+# Comprueba que se puede quitar un producto del carrito.
+@pytest.mark.django_db
+def test_quitar_producto_del_carrito(client, producto_carrito):
+    guardar_producto_en_carrito(
+        client,
+        producto_carrito.id,
+        3
+    )
+
+    respuesta = client.post(
+        reverse("quitar_del_carrito", args=[producto_carrito.id])
+    )
+
+    assert respuesta.status_code == 302
+
+    session = client.session
+
+    assert str(producto_carrito.id) not in session.get("carrito", {})
+
+
+# Comprueba que se pueden retirar todos los productos del carrito.
+@pytest.mark.django_db
+def test_vaciar_carrito(client, producto_carrito):
+    guardar_producto_en_carrito(
+        client,
+        producto_carrito.id,
+        3
+    )
+
+    respuesta = client.post(
+        reverse("vaciar_carrito")
+    )
+
+    assert respuesta.status_code == 302
+
+    session = client.session
+
+    assert session["carrito"] == {}
+
+
+# Comprueba que se calculan correctamente el subtotal y el total.
+@pytest.mark.django_db
+def test_calcular_total_del_carrito(client, producto_carrito):
+    guardar_producto_en_carrito(
+        client,
+        producto_carrito.id,
+        3
+    )
+
+    respuesta = client.get(reverse("ver_carrito"))
+
+    assert respuesta.status_code == 200
+    assert respuesta.context["total"] == Decimal("30000.00")
+    assert respuesta.context["items"][0]["subtotal"] == Decimal("30000.00")
+
+
+# Comprueba que el contador del carrito se comparte con las plantillas.
+@pytest.mark.django_db
+def test_contador_de_unidades_del_carrito(client, producto_carrito):
+    guardar_producto_en_carrito(
+        client,
+        producto_carrito.id,
+        4
+    )
+
+    respuesta = client.get(reverse("ver_carrito"))
+
+    assert respuesta.context["carrito_cantidad"] == 4
+
+
+# Comprueba que las operaciones del carrito requieren POST.
+@pytest.mark.parametrize(
+    "nombre_url, necesita_id",
+    [
+        ("agregar_al_carrito", True),
+        ("actualizar_carrito", True),
+        ("quitar_del_carrito", True),
+        ("vaciar_carrito", False),
+    ]
+)
+@pytest.mark.django_db
+def test_operaciones_carrito_requieren_post(
+    client,
+    producto_carrito,
+    nombre_url,
+    necesita_id
+):
+    if necesita_id:
+        url = reverse(nombre_url, args=[producto_carrito.id])
+    else:
+        url = reverse(nombre_url)
+
+    respuesta = client.get(url)
+
+    assert respuesta.status_code == 405
