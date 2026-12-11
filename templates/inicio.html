@@ -1,0 +1,33 @@
+
+{% extends 'base.html' %}
+
+{% block titulo %}
+    Inicio | Patitas del Valle
+{% endblock %}
+
+{% block contenido %}
+
+    <section>
+        <h2>Bienvenido a Patitas del Valle</h2>
+
+        <p>
+            Un espacio dedicado al cuidado, bienestar y protección
+            de nuestras mascotas.
+        </p>
+
+        {% if user.is_authenticated %}
+            <h3>¡Hola, {{ user.first_name|default:user.username }}!</h3>
+
+            <p>Nos alegra tenerte de nuevo.</p>
+        {% else %}
+            <p>
+                Regístrate o inicia sesión para acceder a tu cuenta.
+            </p>
+
+            <a href="{% url 'registro' %}">Crear una cuenta</a>
+
+            <a href="{% url 'iniciar_sesion' %}">Iniciar sesión</a>
+        {% endif %}
+    </section>
+
+{% endblock %}
