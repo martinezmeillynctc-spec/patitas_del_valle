@@ -241,3 +241,102 @@ def test_formulario_rechaza_edad_mayor_a_50():
 
     assert not formulario.is_valid()
     assert 'edad_anios' in formulario.errors
+
+@pytest.mark.django_db
+def test_usuario_puede_registrar_mascota(client):
+
+    pepito = User.objects.create_user(
+        username='pepito',
+        password='ClavePrueba123'
+    )
+
+    client.force_login(pepito)
+
+    respuesta = client.post(
+        reverse('registrar_mascota'),
+        {
+            'nombre': 'Toby',
+            'especie': 'PERRO',
+            'raza': 'Criollo',
+            'edad_anios': 3,
+            'sexo': 'MACHO',
+            'observaciones': 'Mascota de prueba',
+        }
+    )
+
+    assert respuesta.status_code == 302
+
+    mascota = Mascota.objects.get(nombre='Toby')
+
+    assert mascota.propietario == pepito
+    assert mascota.edad_anios == 3
+
+
+@pytest.mark.django_db
+def test_usuario_puede_editar_su_mascota(client):
+
+    pepito = User.objects.create_user(
+        username='pepito',
+        password='ClavePrueba123'
+    )
+
+    mascota = Mascota.objects.create(
+        propietario=pepito,
+        nombre='Toby',
+        especie='PERRO',
+        edad_anios=3
+    )
+
+    client.force_login(pepito)
+
+    respuesta = client.post(
+        reverse('editar_mascota', args=[mascota.id]),
+        {
+            'nombre': 'Toby actualizado',
+            'especie': 'PERRO',
+            'raza': 'Labrador',
+            'edad_anios': 4,
+            'sexo': 'MACHO',
+            'observaciones': 'Datos actualizados',
+        }
+    )
+
+    assert respuesta.status_code == 302
+
+    mascota.refresh_from_db()
+
+    assert mascota.nombre == 'Toby actualizado'
+    assert mascota.raza == 'Labrador'
+    assert mascota.edad_anios == 4
+
+
+@pytest.mark.django_db
+def test_usuario_sin_sesion_no_puede_registrar_mascota(client):
+
+    respuesta = client.get(reverse('registrar_mascota'))
+
+    assert respuesta.status_code == 302
+    assert respuesta.url.startswith('/iniciar_sesion')
+
+
+@pytest.mark.django_db
+def test_usuario_sin_sesion_no_puede_editar_mascota(client):
+
+    pepito = User.objects.create_user(
+        username='pepito',
+        password='ClavePrueba123'
+    )
+
+    mascota = Mascota.objects.create(
+        propietario=pepito,
+        nombre='Toby',
+        especie='PERRO',
+        edad_anios=3
+    )
+
+    respuesta = client.get(
+        reverse('editar_mascota', args=[mascota.id])
+    )
+
+    assert respuesta.status_code == 302
+    assert respuesta.url.startswith('/iniciar_sesion')
