@@ -1,0 +1,70 @@
+
+{% extends "base.html" %}
+
+{% block title %}Reservar cita | Patitas del Valle{% endblock %}
+
+{% block content %}
+
+<section class="agenda-contenedor">
+
+    <div class="agenda-encabezado">
+        <h1>Reservar una cita</h1>
+
+        <p>
+            Selecciona tu mascota, el servicio y el horario que deseas.
+        </p>
+    </div>
+
+    <div class="agenda-formulario">
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            {% if formulario.non_field_errors %}
+                <div class="errores-agenda">
+                    {{ formulario.non_field_errors }}
+                </div>
+            {% endif %}
+
+            {% for campo in formulario %}
+
+                <div class="campo-agenda">
+
+                    <label for="{{ campo.id_for_label }}">
+                        {{ campo.label }}
+                    </label>
+
+                    {{ campo }}
+
+                    {% if campo.help_text %}
+                        <small>{{ campo.help_text }}</small>
+                    {% endif %}
+
+                    {% for error in campo.errors %}
+                        <p class="error-campo">{{ error }}</p>
+                    {% endfor %}
+
+                </div>
+
+            {% endfor %}
+
+            <div class="agenda-acciones">
+
+                <button type="submit" class="boton-agenda">
+                    Confirmar reserva
+                </button>
+
+                <a href="{% url 'listar_citas' %}" class="boton-volver">
+                    Volver a mis citas
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</section>
+
+{% endblock %}
