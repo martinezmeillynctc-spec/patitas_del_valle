@@ -1,0 +1,118 @@
+
+.pedidos-contenedor,
+.carrito-contenedor {
+    max-width: 1050px;
+    margin: 40px auto;
+    padding: 25px;
+}
+
+.pedidos-contenedor h1,
+.carrito-contenedor h1 {
+    color: #2B124C;
+    margin-bottom: 20px;
+}
+
+.pedidos-lista {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 22px;
+}
+
+.pedido-tarjeta,
+.pedido-resumen,
+.pedido-formulario,
+.carrito-producto,
+.carrito-resumen,
+.pedido-vacio,
+.carrito-vacio {
+    background: #fff;
+    border: 1px solid #DFB6B2;
+    border-radius: 15px;
+    padding: 22px;
+    margin-bottom: 20px;
+    box-shadow: 0 5px 16px rgba(43, 18, 76, 0.08);
+}
+
+.pedido-tarjeta h2,
+.pedido-resumen h2 {
+    color: #522B5B;
+}
+
+.pedido-resumen-item {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 12px 0;
+    border-bottom: 1px solid #FBE4D8;
+}
+
+.pedido-total {
+    text-align: right;
+    font-size: 1.3rem;
+    font-weight: bold;
+    color: #2B124C;
+    margin-top: 20px;
+}
+
+.pedido-formulario {
+    max-width: 650px;
+}
+
+.campo-pedido {
+    margin-bottom: 18px;
+}
+
+.campo-pedido label {
+    display: block;
+    margin-bottom: 7px;
+    font-weight: bold;
+    color: #522B5B;
+}
+
+.campo-pedido input,
+.campo-pedido select,
+.campo-pedido textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #DFB6B2;
+    border-radius: 8px;
+    font: inherit;
+    box-sizing: border-box;
+}
+
+.boton-pedido,
+.boton-volver {
+    display: inline-block;
+    padding: 12px 20px;
+    margin: 8px 5px 8px 0;
+    border: none;
+    border-radius: 8px;
+    background: #522B5B;
+    color: #FBE4D8;
+    text-decoration: none;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.boton-pedido:hover,
+.boton-volver:hover {
+    background: #854F6C;
+}
+
+.error-campo {
+    color: #a32626;
+    font-size: 0.9rem;
+}
+
+@media (max-width: 600px) {
+    .pedidos-contenedor,
+    .carrito-contenedor {
+        padding: 15px;
+        margin: 20px auto;
+    }
+
+    .pedido-resumen-item {
+        flex-direction: column;
+        gap: 5px;
+    }
+}

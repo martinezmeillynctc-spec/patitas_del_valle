@@ -1,0 +1,65 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block titulo %}Mis pedidos | Patitas del Valle{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/pedidos.css' %}">
+{% endblock %}
+
+{% block contenido %}
+
+<section class="pedidos-contenedor">
+
+    <h1>Mis pedidos</h1>
+
+    {% if pedidos %}
+
+        <div class="pedidos-lista">
+
+            {% for pedido in pedidos %}
+                <article class="pedido-tarjeta">
+
+                    <h2>Pedido #{{ pedido.id }}</h2>
+
+                    <p>
+                        <strong>Fecha:</strong>
+                        {{ pedido.creado_en|date:"d/m/Y H:i" }}
+                    </p>
+
+                    <p>
+                        <strong>Estado:</strong>
+                        {{ pedido.get_estado_display }}
+                    </p>
+
+                    <p>
+                        <strong>Total:</strong>
+                        ${{ pedido.total|floatformat:2 }}
+                    </p>
+
+                    <a href="{% url 'detalle_pedido' pedido.id %}"
+                       class="boton-pedido">
+                        Ver pedido
+                    </a>
+
+                </article>
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="pedido-vacio">
+            <h2>Aún no tienes pedidos</h2>
+            <p>Tus compras aparecerán aquí.</p>
+            <a href="{% url 'listar_productos' %}" class="boton-pedido">
+                Explorar catálogo
+            </a>
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

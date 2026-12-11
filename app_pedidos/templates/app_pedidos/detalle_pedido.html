@@ -1,0 +1,67 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block titulo %}Detalle del pedido | Patitas del Valle{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/pedidos.css' %}">
+{% endblock %}
+
+{% block contenido %}
+
+<section class="pedidos-contenedor">
+
+    <h1>Pedido #{{ pedido.id }}</h1>
+
+    <div class="pedido-tarjeta">
+
+        <p>
+            <strong>Fecha:</strong>
+            {{ pedido.creado_en|date:"d/m/Y H:i" }}
+        </p>
+
+        <p>
+            <strong>Estado:</strong>
+            {{ pedido.get_estado_display }}
+        </p>
+
+        <p>
+            <strong>Dirección:</strong>
+            {{ pedido.direccion_entrega }}
+        </p>
+
+        <p>
+            <strong>Método de pago:</strong>
+            {{ pedido.get_metodo_pago_display }}
+        </p>
+
+        {% if pedido.notas %}
+            <p><strong>Notas:</strong> {{ pedido.notas }}</p>
+        {% endif %}
+
+        <h2>Productos comprados</h2>
+
+        {% for detalle in pedido.detalles.all %}
+            <div class="pedido-resumen-item">
+                <span>
+                    {{ detalle.nombre_producto }} × {{ detalle.cantidad }}
+                </span>
+
+                <strong>${{ detalle.subtotal|floatformat:2 }}</strong>
+            </div>
+        {% endfor %}
+
+        <div class="pedido-total">
+            Total: ${{ pedido.total|floatformat:2 }}
+        </div>
+
+        <a href="{% url 'listar_pedidos' %}" class="boton-volver">
+            Volver a mis pedidos
+        </a>
+
+    </div>
+
+</section>
+
+{% endblock %}

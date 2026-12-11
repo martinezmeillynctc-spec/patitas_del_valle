@@ -1,0 +1,65 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block titulo %}Finalizar compra | Patitas del Valle{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/pedidos.css' %}">
+{% endblock %}
+
+{% block contenido %}
+
+<section class="pedidos-contenedor">
+
+    <h1>Finalizar compra</h1>
+    <p>Revisa tu pedido y completa los datos de entrega.</p>
+
+    <div class="pedido-resumen">
+        <h2>Resumen de productos</h2>
+
+        {% for item in items %}
+            <div class="pedido-resumen-item">
+                <span>{{ item.producto.nombre }} × {{ item.cantidad }}</span>
+                <strong>${{ item.subtotal|floatformat:2 }}</strong>
+            </div>
+        {% endfor %}
+
+        <div class="pedido-total">
+            Total: ${{ total|floatformat:2 }}
+        </div>
+    </div>
+
+    <div class="pedido-formulario">
+
+        <form method="POST">
+            {% csrf_token %}
+
+            {% for campo in formulario %}
+                <div class="campo-pedido">
+                    <label for="{{ campo.id_for_label }}">
+                        {{ campo.label }}
+                    </label>
+
+                    {{ campo }}
+
+                    {% for error in campo.errors %}
+                        <p class="error-campo">{{ error }}</p>
+                    {% endfor %}
+                </div>
+            {% endfor %}
+
+            <button type="submit" class="boton-pedido">
+                Confirmar compra
+            </button>
+
+            <a href="{% url 'ver_carrito' %}" class="boton-volver">
+                Volver al carrito
+            </a>
+        </form>
+
+    </div>
+
+</section>
+
+{% endblock %}
