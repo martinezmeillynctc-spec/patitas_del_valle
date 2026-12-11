@@ -140,3 +140,8 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 MESSAGE_TAGS = {
     mensajes.ERROR: "danger",
 }
+
+# Configuración de autenticación
+LOGIN_URL = '/iniciar_sesion'
+LOGIN_REDIRECT_URL = '/'
+LOGOUT_REDIRECT_URL = '/'
