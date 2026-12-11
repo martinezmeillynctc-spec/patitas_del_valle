@@ -1,9 +1,14 @@
 
 {% extends "base.html" %}
+{% load static %}
 
-{% block title %}Mis citas | Patitas del Valle{% endblock %}
+{% block titulo %}Mis citas | Patitas del Valle{% endblock %}
 
-{% block content %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/agenda.css' %}">
+{% endblock %}
+
+{% block contenido %}
 
 <section class="agenda-contenedor">
 
