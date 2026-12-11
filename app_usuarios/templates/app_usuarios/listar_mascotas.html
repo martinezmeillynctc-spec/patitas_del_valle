@@ -1,0 +1,86 @@
+
+{% extends 'base.html' %}
+
+{% block titulo %}
+    Mis mascotas | Patitas del Valle
+{% endblock %}
+
+{% block contenido %}
+
+    <h2>Mis mascotas</h2>
+
+    <p>
+        Aquí puedes consultar y administrar tus mascotas.
+    </p>
+
+    <a href="{% url 'registrar_mascota' %}">
+        Registrar una mascota
+    </a>
+
+    {% if mascotas %}
+
+        {% for mascota in mascotas %}
+
+            <article>
+                <h3>{{ mascota.nombre }}</h3>
+
+                <p>
+                    <strong>Especie:</strong>
+                    {{ mascota.get_especie_display }}
+                </p>
+
+                <p>
+                    <strong>Raza:</strong>
+                    {{ mascota.raza|default:"No especificada" }}
+                </p>
+
+                <p>
+                    <strong>Edad:</strong>
+                    {{ mascota.edad_anios }} años
+                </p>
+
+                <p>
+                    <strong>Sexo:</strong>
+                    {{ mascota.get_sexo_display|default:"No especificado" }}
+                </p>
+
+                {% if mascota.imagen %}
+                    <img
+                        src="{{ mascota.imagen.url }}"
+                        alt="Fotografía de {{ mascota.nombre }}"
+                        width="200"
+                    >
+                {% endif %}
+
+                <p>
+                    {{ mascota.observaciones }}
+                </p>
+
+                <a href="{% url 'editar_mascota' mascota.id %}">
+                    Editar
+                </a>
+
+                <form
+                    method="POST"
+                    action="{% url 'eliminar_mascota' mascota.id %}"
+                >
+                    {% csrf_token %}
+                    <button type="submit">
+                        Eliminar
+                    </button>
+                </form>
+            </article>
+
+            <hr>
+
+        {% endfor %}
+
+    {% else %}
+
+        <p>
+            Todavía no tienes mascotas registradas.
+        </p>
+
+    {% endif %}
+
+{% endblock %}

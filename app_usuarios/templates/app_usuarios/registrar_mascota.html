@@ -1,0 +1,54 @@
+
+{% extends 'base.html' %}
+
+{% block titulo %}
+    Registrar mascota | Patitas del Valle
+{% endblock %}
+
+{% block contenido %}
+
+    <h2>Registrar una mascota</h2>
+
+    <p>
+        Completa los siguientes datos para agregar una mascota a tu cuenta.
+    </p>
+
+    <form method="POST" enctype="multipart/form-data">
+
+        {% csrf_token %}
+
+        {{ formulario.non_field_errors }}
+
+        {% for campo in formulario %}
+
+            <div>
+                <label for="{{ campo.id_for_label }}">
+                    {{ campo.label }}
+                </label>
+
+                {{ campo }}
+
+                {% if campo.help_text %}
+                    <small>{{ campo.help_text }}</small>
+                {% endif %}
+
+                {% for error in campo.errors %}
+                    <p>{{ error }}</p>
+                {% endfor %}
+            </div>
+
+        {% endfor %}
+
+        <button type="submit">
+            Guardar mascota
+        </button>
+
+    </form>
+
+    <p>
+        <a href="{% url 'listar_mascotas' %}">
+            Volver a mis mascotas
+        </a>
+    </p>
+
+{% endblock %}

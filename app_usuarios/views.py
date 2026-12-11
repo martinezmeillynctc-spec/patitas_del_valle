@@ -1,12 +1,14 @@
 
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import authenticate, login, logout
 from django.contrib import messages
 from django.contrib.auth.models import User
+from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_POST
 from django.views.decorators.cache import never_cache
 
-from .models import Perfil
+from .models import Perfil, Mascota
+from .forms import MascotaForm
 
 
 def registro(request):
@@ -114,3 +116,102 @@ def cerrar_sesion(request):
 def inicio(request):
     return render(request, 'inicio.html')
 
+
+@login_required
+def listar_mascotas(request):
+    mascotas = Mascota.objects.filter(
+        propietario=request.user
+    )
+
+    return render(
+        request,
+        'app_usuarios/listar_mascotas.html',
+        {'mascotas': mascotas}
+    )
+
+
+@login_required
+def registrar_mascota(request):
+    if request.method == 'POST':
+        formulario = MascotaForm(
+            request.POST,
+            request.FILES
+        )
+
+        if formulario.is_valid():
+            mascota = formulario.save(commit=False)
+            mascota.propietario = request.user
+            mascota.save()
+
+            messages.success(
+                request,
+                'La mascota se registró correctamente.'
+            )
+
+            return redirect('listar_mascotas')
+
+    else:
+        formulario = MascotaForm()
+
+    return render(
+        request,
+        'app_usuarios/registrar_mascota.html',
+        {'formulario': formulario}
+    )
+
+
+@login_required
+def editar_mascota(request, id):
+    mascota = get_object_or_404(
+        Mascota,
+        id=id,
+        propietario=request.user
+    )
+
+    if request.method == 'POST':
+        formulario = MascotaForm(
+            request.POST,
+            request.FILES,
+            instance=mascota
+        )
+
+        if formulario.is_valid():
+            formulario.save()
+
+            messages.success(
+                request,
+                'Los datos de la mascota se actualizaron correctamente.'
+            )
+
+            return redirect('listar_mascotas')
+
+    else:
+        formulario = MascotaForm(instance=mascota)
+
+    return render(
+        request,
+        'app_usuarios/editar_mascota.html',
+        {
+            'formulario': formulario,
+            'mascota': mascota
+        }
+    )
+
+
+@login_required
+@require_POST
+def eliminar_mascota(request, id):
+    mascota = get_object_or_404(
+        Mascota,
+        id=id,
+        propietario=request.user
+    )
+
+    mascota.delete()
+
+    messages.success(
+        request,
+        'La mascota se eliminó correctamente.'
+    )
+
+    return redirect('listar_mascotas')
