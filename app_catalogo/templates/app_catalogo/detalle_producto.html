@@ -1,65 +1,86 @@
-
 {% extends "base.html" %}
+{% load static %}
 
-{% block titulo %}{{ producto.nombre }}{% endblock %}
+{% block titulo %}{{ producto.nombre }} | Patitas del Valle{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/catalogo.css' %}">
+{% endblock %}
 
 {% block contenido %}
 
-<section class="container py-4">
+<section class="detalle-contenedor">
 
-    <div class="row g-4">
+    <div class="detalle-migas">
+        <a href="{% url 'listar_productos' %}">Catálogo</a>
+        <span>›</span>
+        <span>{{ producto.nombre }}</span>
+    </div>
 
-        <div class="col-md-6">
+    <article class="detalle-producto">
+
+        <div class="detalle-imagen-contenedor">
 
             {% if producto.imagen %}
                 <img
                     src="{{ producto.imagen.url }}"
-                    class="img-fluid rounded shadow-sm"
                     alt="{{ producto.nombre }}"
+                    class="detalle-imagen"
                 >
             {% else %}
-                <div class="alert alert-secondary">
-                    Este producto no tiene imagen disponible.
+                <div class="detalle-sin-imagen">
+                    <span>🐾</span>
+                    <p>Imagen próximamente</p>
                 </div>
             {% endif %}
 
         </div>
 
-        <div class="col-md-6">
+        <div class="detalle-informacion">
+
+            <span class="detalle-etiqueta">
+                {{ producto.categoria.nombre }}
+            </span>
 
             <h1>{{ producto.nombre }}</h1>
 
-            <p class="text-muted">
-                Categoría: {{ producto.categoria.nombre }}
+            <div class="detalle-separador"></div>
+
+            <p class="detalle-descripcion">
+                {{ producto.descripcion }}
             </p>
 
-            <p>{{ producto.descripcion }}</p>
-
-            <h3 class="text-primary">
+            <p class="detalle-precio">
                 ${{ producto.precio|floatformat:2 }}
-            </h3>
-
-            <p>
-                Unidades disponibles: {{ producto.stock }}
             </p>
+
+            <div class="detalle-stock">
+                <span class="detalle-stock-icono">✓</span>
+
+                <p>
+                    Unidades disponibles:
+                    <strong>{{ producto.stock }}</strong>
+                </p>
+            </div>
 
             {% if producto.stock > 0 %}
 
                 <form
                     method="POST"
                     action="{% url 'agregar_al_carrito' producto.id %}"
+                    class="detalle-formulario"
                 >
+
                     {% csrf_token %}
 
-                    <div class="mb-3">
+                    <div class="detalle-cantidad">
 
-                        <label for="cantidad" class="form-label">
-                            Cantidad:
+                        <label for="cantidad">
+                            Cantidad
                         </label>
 
                         <input
                             type="number"
-                            class="form-control"
                             id="cantidad"
                             name="cantidad"
                             value="1"
@@ -70,29 +91,37 @@
 
                     </div>
 
-                    <button type="submit" class="btn btn-success">
+                    <button type="submit" class="detalle-boton-carrito">
                         Agregar al carrito
+                        <span>→</span>
                     </button>
 
                 </form>
 
             {% else %}
 
-                <div class="alert alert-warning">
-                    Este producto está agotado.
+                <div class="detalle-agotado">
+                    <strong>Producto agotado</strong>
+                    <p>Por el momento no tenemos unidades disponibles.</p>
                 </div>
 
             {% endif %}
 
             <a
                 href="{% url 'listar_productos' %}"
-                class="btn btn-outline-secondary mt-3"
+                class="detalle-volver"
             >
-                Volver al catálogo
+                ← Volver al catálogo
             </a>
 
         </div>
 
+    </article>
+
+    <div class="detalle-mensaje">
+        <span>♡</span>
+        <p>Elegimos lo mejor para el bienestar de tus mascotas.</p>
+        <span>♡</span>
     </div>
 
 </section>

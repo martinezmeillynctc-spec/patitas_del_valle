@@ -1,54 +1,99 @@
 
 {% extends 'base.html' %}
+{% load static %}
 
-{% block titulo %}
-    Registrar mascota | Patitas del Valle
+{% block titulo %}Registrar mascota | Patitas del Valle{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/usuarios.css' %}">
 {% endblock %}
 
 {% block contenido %}
 
-    <h2>Registrar una mascota</h2>
+<section class="pagina-cuenta">
 
-    <p>
-        Completa los siguientes datos para agregar una mascota a tu cuenta.
-    </p>
+    <header class="encabezado-cuenta">
+        <span class="cuenta-etiqueta">UN NUEVO MIEMBRO DE LA FAMILIA</span>
 
-    <form method="POST" enctype="multipart/form-data">
+        <h1>Registrar una mascota</h1>
 
-        {% csrf_token %}
+        <p>
+            Cuéntanos un poquito sobre ese compañero tan especial.
+            Queremos conocerlo.
+        </p>
+    </header>
 
-        {{ formulario.non_field_errors }}
+    <div class="tarjeta-formulario-cuenta">
 
-        {% for campo in formulario %}
+        <div class="formulario-cuenta-encabezado">
+            <span class="cuenta-icono">🐾</span>
 
             <div>
-                <label for="{{ campo.id_for_label }}">
-                    {{ campo.label }}
-                </label>
+                <h2>Su información</h2>
+                <p>Completa los datos de tu compañero de vida.</p>
+            </div>
+        </div>
 
-                {{ campo }}
+        <form
+            method="POST"
+            enctype="multipart/form-data"
+            class="formulario-cuenta"
+        >
+            {% csrf_token %}
 
-                {% if campo.help_text %}
-                    <small>{{ campo.help_text }}</small>
-                {% endif %}
+            {% if formulario.non_field_errors %}
+                <div class="error-formulario">
+                    {{ formulario.non_field_errors }}
+                </div>
+            {% endif %}
 
-                {% for error in campo.errors %}
-                    <p>{{ error }}</p>
-                {% endfor %}
+            {% for campo in formulario %}
+
+                <div class="campo-cuenta">
+
+                    <label for="{{ campo.id_for_label }}">
+                        {{ campo.label }}
+                    </label>
+
+                    {{ campo }}
+
+                    {% if campo.help_text %}
+                        <small class="ayuda-cuenta">
+                            {{ campo.help_text }}
+                        </small>
+                    {% endif %}
+
+                    {% for error in campo.errors %}
+                        <p class="error-campo">{{ error }}</p>
+                    {% endfor %}
+
+                </div>
+
+            {% endfor %}
+
+            <div class="acciones-cuenta">
+
+                <button type="submit">
+                    Guardar mascota
+                    <span>→</span>
+                </button>
+
+                <a href="{% url 'listar_mascotas' %}" class="boton-cuenta-volver">
+                    Volver a mis mascotas
+                </a>
+
             </div>
 
-        {% endfor %}
+        </form>
 
-        <button type="submit">
-            Guardar mascota
-        </button>
+    </div>
 
-    </form>
+    <div class="mensaje-cuenta">
+        <span>♡</span>
+        <p>Cada mascota tiene una historia que merece ser cuidada.</p>
+        <span>♡</span>
+    </div>
 
-    <p>
-        <a href="{% url 'listar_mascotas' %}">
-            Volver a mis mascotas
-        </a>
-    </p>
+</section>
 
 {% endblock %}

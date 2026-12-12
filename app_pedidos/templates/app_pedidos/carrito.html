@@ -12,15 +12,23 @@
 
 <section class="pedidos-contenedor">
 
-    <div class="encabezado-seccion">
+    <!-- Encabezado -->
+    <header class="encabezado-seccion">
+        <span class="pedidos-etiqueta">TU COMPRA</span>
+
         <h1>Mi carrito de compras</h1>
-        <p>Revisa los productos que has seleccionado antes de finalizar tu compra.</p>
-    </div>
+
+        <p>
+            Revisa los productos que has seleccionado
+            antes de finalizar tu compra.
+        </p>
+    </header>
 
     {% if items %}
 
         <div class="carrito-layout">
 
+            <!-- Productos -->
             <div class="carrito-productos">
 
                 {% for item in items %}
@@ -36,7 +44,8 @@
                                 >
                             {% else %}
                                 <div class="imagen-sin-producto">
-                                    <span>Sin imagen</span>
+                                    <span>🐾</span>
+                                    <p>Imagen próximamente</p>
                                 </div>
                             {% endif %}
 
@@ -44,16 +53,20 @@
 
                         <div class="carrito-producto-info">
 
+                            <span class="carrito-producto-etiqueta">
+                                PRODUCTO SELECCIONADO
+                            </span>
+
                             <h2>{{ item.producto.nombre }}</h2>
 
                             <p class="producto-precio">
                                 Precio unitario:
-                                ${{ item.producto.precio|floatformat:0 }}
+                                <strong>${{ item.producto.precio|floatformat:0 }}</strong>
                             </p>
 
                             <p class="producto-subtotal">
                                 Subtotal:
-                                ${{ item.subtotal|floatformat:0 }}
+                                <strong>${{ item.subtotal|floatformat:0 }}</strong>
                             </p>
 
                             <div class="carrito-acciones">
@@ -107,7 +120,10 @@
 
             </div>
 
+            <!-- Resumen -->
             <aside class="carrito-resumen">
+
+                <div class="carrito-resumen-icono">🐾</div>
 
                 <h2>Resumen de compra</h2>
 
@@ -125,6 +141,7 @@
 
                     <a href="{% url 'finalizar_compra' %}" class="boton-pedido">
                         Finalizar compra
+                        <span>→</span>
                     </a>
 
                 {% else %}
@@ -153,7 +170,7 @@
                 </form>
 
                 <a href="{% url 'listar_productos' %}" class="boton-volver">
-                    Seguir comprando
+                    ← Seguir comprando
                 </a>
 
             </aside>
@@ -164,20 +181,30 @@
 
         <div class="carrito-vacio">
 
+            <span class="carrito-vacio-icono">🐾</span>
+
             <h2>Tu carrito está vacío</h2>
 
             <p>
                 Todavía no has agregado productos.
-                Explora nuestro catálogo y encuentra lo que necesitas para tu mascota.
+                Explora nuestro catálogo y encuentra lo que necesitas
+                para el bienestar de tu mascota.
             </p>
 
             <a href="{% url 'listar_productos' %}" class="boton-pedido">
                 Explorar productos
+                <span>→</span>
             </a>
 
         </div>
 
     {% endif %}
+
+    <div class="pedidos-mensaje">
+        <span>♡</span>
+        <p>Gracias por elegirnos para cuidar de tus mascotas.</p>
+        <span>♡</span>
+    </div>
 
 </section>
 

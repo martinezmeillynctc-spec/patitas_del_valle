@@ -12,38 +12,77 @@
 
 <section class="pedidos-contenedor">
 
-    <h1>Mis pedidos</h1>
+    <header class="encabezado-seccion">
+        <span class="pedidos-etiqueta">TU HISTORIAL DE COMPRAS</span>
+
+        <h1>Mis pedidos</h1>
+
+        <p>
+            Consulta tus compras y revisa los detalles de cada pedido.
+        </p>
+    </header>
 
     {% if pedidos %}
 
         <div class="pedidos-lista">
 
             {% for pedido in pedidos %}
+
                 <article class="pedido-tarjeta">
 
-                    <h2>Pedido #{{ pedido.id }}</h2>
+                    <div class="pedido-lista-encabezado">
 
-                    <p>
-                        <strong>Fecha:</strong>
-                        {{ pedido.creado_en|date:"d/m/Y H:i" }}
-                    </p>
+                        <div>
+                            <span class="pedido-detalle-etiqueta">
+                                Número de pedido
+                            </span>
 
-                    <p>
-                        <strong>Estado:</strong>
-                        {{ pedido.get_estado_display }}
-                    </p>
+                            <h2>Pedido #{{ pedido.id }}</h2>
+                        </div>
 
-                    <p>
-                        <strong>Total:</strong>
-                        ${{ pedido.total|floatformat:2 }}
-                    </p>
+                        <span class="pedido-lista-icono">🐾</span>
 
-                    <a href="{% url 'detalle_pedido' pedido.id %}"
-                       class="boton-pedido">
-                        Ver pedido
-                    </a>
+                    </div>
+
+                    <div class="pedido-lista-datos">
+
+                        <div class="pedido-dato">
+                            <span>Fecha de compra</span>
+                            <strong>
+                                {{ pedido.creado_en|date:"d/m/Y H:i" }}
+                            </strong>
+                        </div>
+
+                        <div class="pedido-dato">
+                            <span>Estado</span>
+                            <strong>
+                                {{ pedido.get_estado_display }}
+                            </strong>
+                        </div>
+
+                        <div class="pedido-dato">
+                            <span>Total</span>
+                            <strong class="pedido-lista-total">
+                                ${{ pedido.total|floatformat:2 }}
+                            </strong>
+                        </div>
+
+                    </div>
+
+                    <div class="pedido-lista-acciones">
+
+                        <a
+                            href="{% url 'detalle_pedido' pedido.id %}"
+                            class="boton-pedido"
+                        >
+                            Ver detalles del pedido
+                            <span>→</span>
+                        </a>
+
+                    </div>
 
                 </article>
+
             {% endfor %}
 
         </div>
@@ -51,14 +90,30 @@
     {% else %}
 
         <div class="pedido-vacio">
+
+            <span class="carrito-vacio-icono">🐾</span>
+
             <h2>Aún no tienes pedidos</h2>
-            <p>Tus compras aparecerán aquí.</p>
+
+            <p>
+                Cuando realices una compra, podrás consultar aquí
+                toda la información de tus pedidos.
+            </p>
+
             <a href="{% url 'listar_productos' %}" class="boton-pedido">
                 Explorar catálogo
+                <span>→</span>
             </a>
+
         </div>
 
     {% endif %}
+
+    <div class="pedidos-mensaje">
+        <span>♡</span>
+        <p>Cada detalle está pensado para cuidar a quienes más quieres.</p>
+        <span>♡</span>
+    </div>
 
 </section>
 

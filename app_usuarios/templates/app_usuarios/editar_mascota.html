@@ -1,66 +1,115 @@
 
 {% extends 'base.html' %}
+{% load static %}
 
-{% block titulo %}
-    Editar mascota | Patitas del Valle
+{% block titulo %}Editar mascota | Patitas del Valle{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/usuarios.css' %}">
 {% endblock %}
 
 {% block contenido %}
 
-    <h2>Editar mascota</h2>
+<section class="pagina-cuenta">
 
-    <p>
-        Actualiza la información de {{ mascota.nombre }}.
-    </p>
+    <header class="encabezado-cuenta">
+        <span class="cuenta-etiqueta">PERFIL DE TU COMPAÑERO</span>
 
-    {% if mascota.imagen %}
-        <div>
-            <p>Fotografía actual:</p>
+        <h1>Editar a {{ mascota.nombre }}</h1>
 
-            <img
-                src="{{ mascota.imagen.url }}"
-                alt="Fotografía de {{ mascota.nombre }}"
-                width="200"
-            >
+        <p>
+            Actualiza su información para mantener su perfil
+            completo y al día.
+        </p>
+    </header>
+
+    <div class="tarjeta-formulario-cuenta">
+
+        <div class="mascota-foto-actual">
+
+            {% if mascota.imagen %}
+                <img
+                    src="{{ mascota.imagen.url }}"
+                    alt="Fotografía de {{ mascota.nombre }}"
+                >
+            {% else %}
+                <div class="mascota-sin-foto">
+                    <span>🐾</span>
+                    <p>Esta mascota aún no tiene fotografía.</p>
+                </div>
+            {% endif %}
+
         </div>
-    {% endif %}
 
-    <form method="POST" enctype="multipart/form-data">
-
-        {% csrf_token %}
-
-        {{ formulario.non_field_errors }}
-
-        {% for campo in formulario %}
+        <div class="formulario-cuenta-encabezado">
+            <span class="cuenta-icono">♡</span>
 
             <div>
-                <label for="{{ campo.id_for_label }}">
-                    {{ campo.label }}
-                </label>
+                <h2>Información de tu mascota</h2>
+                <p>Modifica los datos que deseas actualizar.</p>
+            </div>
+        </div>
 
-                {{ campo }}
+        <form
+            method="POST"
+            enctype="multipart/form-data"
+            class="formulario-cuenta"
+        >
+            {% csrf_token %}
 
-                {% if campo.help_text %}
-                    <small>{{ campo.help_text }}</small>
-                {% endif %}
+            {% if formulario.non_field_errors %}
+                <div class="error-formulario">
+                    {{ formulario.non_field_errors }}
+                </div>
+            {% endif %}
 
-                {% for error in campo.errors %}
-                    <p>{{ error }}</p>
-                {% endfor %}
+            {% for campo in formulario %}
+
+                <div class="campo-cuenta">
+
+                    <label for="{{ campo.id_for_label }}">
+                        {{ campo.label }}
+                    </label>
+
+                    {{ campo }}
+
+                    {% if campo.help_text %}
+                        <small class="ayuda-cuenta">
+                            {{ campo.help_text }}
+                        </small>
+                    {% endif %}
+
+                    {% for error in campo.errors %}
+                        <p class="error-campo">{{ error }}</p>
+                    {% endfor %}
+
+                </div>
+
+            {% endfor %}
+
+            <div class="acciones-cuenta">
+
+                <button type="submit">
+                    Actualizar mascota
+                    <span>→</span>
+                </button>
+
+                <a href="{% url 'listar_mascotas' %}" class="boton-cuenta-volver">
+                    Volver a mis mascotas
+                </a>
+
             </div>
 
-        {% endfor %}
+        </form>
 
-        <button type="submit">
-            Actualizar mascota
-        </button>
+    </div>
 
-    </form>
+    <div class="mensaje-cuenta">
+        <span>♡</span>
+        <p>Su bienestar comienza con pequeños cuidados.</p>
+        <span>♡</span>
+    </div>
 
-    <p>
-        <a href="{% url 'listar_mascotas' %}">
-            Volver a mis mascotas
-        </a>
-    </p>
+</section>
 
 {% endblock %}

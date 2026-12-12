@@ -1,45 +1,93 @@
 
 {% extends 'base.html' %}
+{% load static %}
 
-{% block titulo %}
-    Iniciar sesión | Patitas del Valle
+{% block titulo %}Iniciar sesión | Patitas del Valle{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/usuarios.css' %}">
 {% endblock %}
 
 {% block contenido %}
 
-    <h2>Iniciar sesión</h2>
+<section class="pagina-cuenta">
 
-    {% include 'incluidos/errores.html' %}
+    <header class="encabezado-cuenta">
+        <span class="cuenta-etiqueta">BIENVENIDO DE NUEVO</span>
 
-    <form method="POST">
-        {% csrf_token %}
+        <h1>Qué alegría verte de nuevo</h1>
 
-        <div>
-            <label for="username">Nombre de usuario:</label>
-            <input
-                type="text"
-                id="username"
-                name="username"
-                required
-            >
+        <p>
+            Ingresa a tu cuenta para seguir cuidando
+            de quienes más quieres.
+        </p>
+    </header>
+
+    <div class="tarjeta-formulario-cuenta">
+
+        <div class="formulario-cuenta-encabezado">
+            <span class="cuenta-icono">♡</span>
+
+            <div>
+                <h2>Inicia sesión</h2>
+                <p>Accede a tu espacio en Patitas del Valle.</p>
+            </div>
         </div>
 
-        <div>
-            <label for="password">Contraseña:</label>
-            <input
-                type="password"
-                id="password"
-                name="password"
-                required
-            >
+        {% include 'incluidos/errores.html' %}
+
+        <form method="POST" class="formulario-cuenta">
+
+            {% csrf_token %}
+
+            <div class="campo-cuenta">
+                <label for="username">Nombre de usuario</label>
+
+                <input
+                    type="text"
+                    id="username"
+                    name="username"
+                    placeholder="Escribe tu nombre de usuario"
+                    autocomplete="username"
+                    required
+                >
+            </div>
+
+            <div class="campo-cuenta">
+                <label for="password">Contraseña</label>
+
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    placeholder="Escribe tu contraseña"
+                    autocomplete="current-password"
+                    required
+                >
+            </div>
+
+            <button type="submit">
+                Ingresar a mi cuenta
+                <span>→</span>
+            </button>
+
+        </form>
+
+        <div class="registro-alternativo">
+            <p>
+                ¿Todavía no tienes una cuenta?
+                <a href="{% url 'registro' %}">Regístrate aquí</a>
+            </p>
         </div>
 
-        <button type="submit">Ingresar</button>
-    </form>
+    </div>
 
-    <p>
-        ¿Todavía no tienes una cuenta?
-        <a href="{% url 'registro' %}">Regístrate aquí</a>
-    </p>
+    <div class="mensaje-cuenta">
+        <span>♡</span>
+        <p>Un lugar especial para quienes hacen nuestra vida más feliz.</p>
+        <span>♡</span>
+    </div>
+
+</section>
 
 {% endblock %}

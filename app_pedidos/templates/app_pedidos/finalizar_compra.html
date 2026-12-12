@@ -12,51 +12,134 @@
 
 <section class="pedidos-contenedor">
 
-    <h1>Finalizar compra</h1>
-    <p>Revisa tu pedido y completa los datos de entrega.</p>
+    <header class="encabezado-seccion">
+        <span class="pedidos-etiqueta">ESTÁS A UN PASO</span>
 
-    <div class="pedido-resumen">
-        <h2>Resumen de productos</h2>
+        <h1>Finalizar compra</h1>
 
-        {% for item in items %}
-            <div class="pedido-resumen-item">
-                <span>{{ item.producto.nombre }} × {{ item.cantidad }}</span>
-                <strong>${{ item.subtotal|floatformat:2 }}</strong>
-            </div>
-        {% endfor %}
+        <p>
+            Completa los datos de entrega y prepara todo para consentir a tu mascota.
+        </p>
+    </header>
 
-        <div class="pedido-total">
-            Total: ${{ total|floatformat:2 }}
-        </div>
-    </div>
+    <div class="finalizar-compra-layout">
 
-    <div class="pedido-formulario">
+        <div class="pedido-formulario">
 
-        <form method="POST">
-            {% csrf_token %}
+            <div class="finalizar-encabezado">
+                <span class="finalizar-icono">♡</span>
 
-            {% for campo in formulario %}
-                <div class="campo-pedido">
-                    <label for="{{ campo.id_for_label }}">
-                        {{ campo.label }}
-                    </label>
-
-                    {{ campo }}
-
-                    {% for error in campo.errors %}
-                        <p class="error-campo">{{ error }}</p>
-                    {% endfor %}
+                <div>
+                    <h2>Datos de entrega</h2>
+                    <p>Cuéntanos dónde recibirás tu pedido.</p>
                 </div>
-            {% endfor %}
+            </div>
 
-            <button type="submit" class="boton-pedido">
-                Confirmar compra
-            </button>
+            <form method="POST">
+                {% csrf_token %}
 
-            <a href="{% url 'ver_carrito' %}" class="boton-volver">
-                Volver al carrito
-            </a>
-        </form>
+                {% for campo in formulario %}
+
+                    <div class="campo-pedido">
+
+                        <label for="{{ campo.id_for_label }}">
+                            {{ campo.label }}
+                        </label>
+
+                        {{ campo }}
+
+                        {% if campo.help_text %}
+                            <small class="ayuda-campo">
+                                {{ campo.help_text }}
+                            </small>
+                        {% endif %}
+
+                        {% for error in campo.errors %}
+                            <p class="error-campo">{{ error }}</p>
+                        {% endfor %}
+
+                    </div>
+
+                {% endfor %}
+
+                {% if formulario.non_field_errors %}
+                    <div class="error-formulario">
+                        {% for error in formulario.non_field_errors %}
+                            <p>{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <div class="finalizar-acciones">
+
+                    <button type="submit" class="boton-pedido">
+                        Confirmar compra
+                        <span>→</span>
+                    </button>
+
+                    <a href="{% url 'ver_carrito' %}" class="boton-volver">
+                        Volver al carrito
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+        <aside class="pedido-resumen">
+
+            <div class="resumen-encabezado">
+                <span class="resumen-icono">🐾</span>
+
+                <div>
+                    <h2>Resumen de compra</h2>
+                    <p>Estos son los productos seleccionados.</p>
+                </div>
+            </div>
+
+            <div class="resumen-productos">
+
+                {% for item in items %}
+
+                    <div class="pedido-resumen-item">
+
+                        <div>
+                            <span class="resumen-producto-nombre">
+                                {{ item.producto.nombre }}
+                            </span>
+
+                            <span class="resumen-producto-cantidad">
+                                Cantidad: {{ item.cantidad }}
+                            </span>
+                        </div>
+
+                        <strong>
+                            ${{ item.subtotal|floatformat:2 }}
+                        </strong>
+
+                    </div>
+
+                {% empty %}
+
+                    <p class="resumen-sin-productos">
+                        No hay productos en el carrito.
+                    </p>
+
+                {% endfor %}
+
+            </div>
+
+            <div class="pedido-total">
+                <span>Total de tu compra</span>
+                <strong>${{ total|floatformat:2 }}</strong>
+            </div>
+
+            <p class="resumen-nota">
+                Gracias por elegir Patitas del Valle. Cada compra es una forma de cuidar a quienes más queremos.
+            </p>
+
+        </aside>
 
     </div>
 

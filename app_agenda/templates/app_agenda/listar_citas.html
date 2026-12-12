@@ -12,19 +12,29 @@
 
 <section class="agenda-contenedor">
 
-    <div class="agenda-encabezado">
+    <!-- Encabezado -->
+    <header class="agenda-encabezado">
+        <span class="agenda-etiqueta">CUIDAMOS DE QUIENES MÁS QUIERES</span>
+
         <h1>Mis citas</h1>
 
         <p>
-            Consulta las citas de tus mascotas y administra tus reservas.
+            Consulta las citas de tus mascotas y administra
+            sus reservas de manera sencilla.
         </p>
 
         <a href="{% url 'reservar_cita' %}" class="boton-agenda">
+            <span>+</span>
             Reservar una cita
         </a>
-    </div>
+    </header>
 
     {% if citas %}
+
+        <div class="agenda-seccion-titulo">
+            <h2>Tus próximas visitas</h2>
+            <p>Estos son los servicios que has reservado.</p>
+        </div>
 
         <div class="agenda-lista">
 
@@ -32,50 +42,70 @@
 
                 <article class="cita-tarjeta">
 
-                    <h2>{{ cita.servicio.nombre }}</h2>
+                    <div class="cita-tarjeta-encabezado">
+                        <div>
+                            <span class="cita-etiqueta">SERVICIO RESERVADO</span>
+                            <h2>{{ cita.servicio.nombre }}</h2>
+                        </div>
 
-                    <p>
-                        <strong>Mascota:</strong>
-                        {{ cita.mascota.nombre }}
-                    </p>
+                        <span class="cita-estado">
+                            {{ cita.get_estado_display }}
+                        </span>
+                    </div>
 
-                    <p>
-                        <strong>Fecha:</strong>
-                        {{ cita.fecha|date:"d/m/Y" }}
-                    </p>
+                    <div class="cita-detalles">
 
-                    <p>
-                        <strong>Horario:</strong>
-                        {{ cita.hora_inicio|time:"H:i" }}
-                        -
-                        {{ cita.hora_fin|time:"H:i" }}
-                    </p>
+                        <div class="cita-detalle">
+                            <span class="cita-icono">🐾</span>
+                            <div>
+                                <span class="cita-campo">Mascota</span>
+                                <p>{{ cita.mascota.nombre }}</p>
+                            </div>
+                        </div>
 
-                    <p>
-                        <strong>Estado:</strong>
-                        {{ cita.get_estado_display }}
-                    </p>
+                        <div class="cita-detalle">
+                            <span class="cita-icono">📅</span>
+                            <div>
+                                <span class="cita-campo">Fecha</span>
+                                <p>{{ cita.fecha|date:"d/m/Y" }}</p>
+                            </div>
+                        </div>
+
+                        <div class="cita-detalle">
+                            <span class="cita-icono">🕒</span>
+                            <div>
+                                <span class="cita-campo">Horario</span>
+                                <p>
+                                    {{ cita.hora_inicio|time:"H:i" }}
+                                    -
+                                    {{ cita.hora_fin|time:"H:i" }}
+                                </p>
+                            </div>
+                        </div>
+
+                    </div>
 
                     {% if cita.observaciones %}
-                        <p>
-                            <strong>Observaciones:</strong>
-                            {{ cita.observaciones }}
-                        </p>
+                        <div class="cita-observaciones">
+                            <strong>Observaciones</strong>
+                            <p>{{ cita.observaciones }}</p>
+                        </div>
                     {% endif %}
 
                     {% if cita.estado == "PENDIENTE" or cita.estado == "CONFIRMADA" %}
+                        <div class="cita-acciones">
+                            <form method="POST"
+                                  action="{% url 'cancelar_cita' cita.id %}"
+                                  onsubmit="return confirm('¿Estás segura de que deseas cancelar esta cita?');">
 
-                        <form method="POST"
-                              action="{% url 'cancelar_cita' cita.id %}">
+                                {% csrf_token %}
 
-                            {% csrf_token %}
+                                <button type="submit" class="boton-cancelar">
+                                    Cancelar cita
+                                </button>
 
-                            <button type="submit" class="boton-cancelar">
-                                Cancelar cita
-                            </button>
-
-                        </form>
-
+                            </form>
+                        </div>
                     {% endif %}
 
                 </article>
@@ -87,10 +117,14 @@
     {% else %}
 
         <div class="agenda-vacia">
+            <span class="agenda-vacia-icono">🐾</span>
+
             <h2>Aún no tienes citas</h2>
 
             <p>
-                Cuando reserves un servicio, aparecerá aquí.
+                Todavía no has reservado ningún servicio.
+                Cuando programes una visita para tu mascota,
+                aparecerá aquí.
             </p>
 
             <a href="{% url 'reservar_cita' %}" class="boton-agenda">
@@ -99,6 +133,12 @@
         </div>
 
     {% endif %}
+
+    <div class="agenda-mensaje">
+        <span>♡</span>
+        <p>Su bienestar es nuestra mayor alegría.</p>
+        <span>♡</span>
+    </div>
 
 </section>
 

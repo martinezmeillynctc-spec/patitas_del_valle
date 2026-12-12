@@ -1,0 +1,570 @@
+
+/* ========================================
+   AGENDA Y RESERVA DE CITAS
+   Patitas del Valle
+======================================== */
+
+.agenda-contenedor {
+    width: min(1050px, 92%);
+    margin: 0 auto;
+    padding: 55px 0 65px;
+}
+
+/* ENCABEZADOS */
+
+.agenda-encabezado {
+    max-width: 720px;
+    margin: 0 auto 45px;
+    text-align: center;
+}
+
+.agenda-etiqueta {
+    display: inline-block;
+    margin-bottom: 14px;
+    color: #C9784B;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.agenda-encabezado h1 {
+    margin: 0 0 16px;
+    color: #263A32;
+    font-family: "Playfair Display", serif;
+    font-size: clamp(2.3rem, 5vw, 3.3rem);
+    font-weight: 700;
+}
+
+.agenda-encabezado > p {
+    max-width: 600px;
+    margin: 0 auto;
+    color: #756D65;
+    font-size: 1rem;
+    line-height: 1.8;
+}
+
+.agenda-decoracion {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    margin-top: 22px;
+    color: #C9784B;
+}
+
+.agenda-decoracion span:nth-child(2) {
+    font-size: 1.35rem;
+}
+
+.agenda-decoracion span:not(:nth-child(2)) {
+    font-size: 1.1rem;
+}
+
+/* BOTÓN PRINCIPAL */
+
+.boton-agenda {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    margin-top: 22px;
+    padding: 13px 23px;
+    color: #FFFFFF;
+    background-color: #263A32;
+    border: 1px solid #263A32;
+    border-radius: 9px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+        background-color 0.3s ease,
+        border-color 0.3s ease,
+        transform 0.3s ease;
+}
+
+.boton-agenda:hover {
+    color: #FFFFFF;
+    background-color: #C9784B;
+    border-color: #C9784B;
+    transform: translateY(-2px);
+}
+
+.boton-agenda span {
+    font-size: 1.15rem;
+}
+
+/* TÍTULO DE LA LISTA */
+
+.agenda-seccion-titulo {
+    margin-bottom: 25px;
+}
+
+.agenda-seccion-titulo h2 {
+    margin-bottom: 7px;
+    color: #263A32;
+    font-family: "Playfair Display", serif;
+    font-size: 1.8rem;
+}
+
+.agenda-seccion-titulo p {
+    margin: 0;
+    color: #756D65;
+    line-height: 1.6;
+}
+
+/* LISTA DE CITAS */
+
+.agenda-lista {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+}
+
+/* TARJETAS */
+
+.cita-tarjeta {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 25px;
+    background-color: #FFFFFF;
+    border: 1px solid #E9DFD2;
+    border-radius: 17px;
+    box-shadow: 0 5px 20px rgba(38, 58, 50, 0.07);
+    transition:
+        transform 0.3s ease,
+        box-shadow 0.3s ease;
+}
+
+.cita-tarjeta:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 11px 25px rgba(38, 58, 50, 0.12);
+}
+
+.cita-tarjeta-encabezado {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid #E9DFD2;
+}
+
+.cita-etiqueta {
+    display: block;
+    margin-bottom: 7px;
+    color: #C9784B;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 1.3px;
+}
+
+.cita-tarjeta-encabezado h2 {
+    margin: 0;
+    color: #263A32;
+    font-family: "Playfair Display", serif;
+    font-size: 1.35rem;
+    overflow-wrap: anywhere;
+}
+
+/* ESTADO */
+
+.cita-estado {
+    display: inline-block;
+    flex-shrink: 0;
+    padding: 7px 12px;
+    color: #263A32;
+    background-color: #E7EDE3;
+    border-radius: 30px;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+/* DETALLES */
+
+.cita-detalles {
+    display: grid;
+    gap: 17px;
+    padding: 22px 0;
+}
+
+.cita-detalle {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.cita-icono {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    background-color: #F7F1E8;
+    border-radius: 12px;
+    font-size: 1.15rem;
+}
+
+.cita-campo {
+    display: block;
+    margin-bottom: 3px;
+    color: #756D65;
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+.cita-detalle p {
+    margin: 0;
+    color: #263A32;
+    font-size: 0.95rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+/* OBSERVACIONES */
+
+.cita-observaciones {
+    margin-bottom: 20px;
+    padding: 15px;
+    background-color: #F7F1E8;
+    border-radius: 10px;
+}
+
+.cita-observaciones strong {
+    display: block;
+    margin-bottom: 6px;
+    color: #263A32;
+    font-size: 0.85rem;
+}
+
+.cita-observaciones p {
+    margin: 0;
+    color: #756D65;
+    font-size: 0.9rem;
+    line-height: 1.6;
+}
+
+/* ACCIONES */
+
+.cita-acciones {
+    margin-top: auto;
+    padding-top: 16px;
+    border-top: 1px solid #E9DFD2;
+}
+
+.cita-acciones form {
+    margin: 0;
+}
+
+.boton-cancelar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 17px;
+    color: #A34D42;
+    background-color: #FFFFFF;
+    border: 1px solid #D9A49B;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+        color 0.3s ease,
+        background-color 0.3s ease;
+}
+
+.boton-cancelar:hover {
+    color: #FFFFFF;
+    background-color: #A34D42;
+}
+
+/* FORMULARIO DE RESERVA */
+
+.agenda-formulario {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 35px;
+    background-color: #FFFFFF;
+    border: 1px solid #E9DFD2;
+    border-radius: 18px;
+    box-shadow: 0 7px 25px rgba(38, 58, 50, 0.08);
+}
+
+.agenda-formulario-encabezado {
+    display: flex;
+    align-items: center;
+    gap: 17px;
+    margin-bottom: 30px;
+    padding-bottom: 23px;
+    border-bottom: 1px solid #E9DFD2;
+}
+
+.agenda-formulario-icono {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 55px;
+    height: 55px;
+    flex-shrink: 0;
+    background-color: #E7EDE3;
+    border-radius: 15px;
+    font-size: 1.7rem;
+}
+
+.agenda-formulario-encabezado h2 {
+    margin: 0 0 5px;
+    color: #263A32;
+    font-family: "Playfair Display", serif;
+    font-size: 1.55rem;
+}
+
+.agenda-formulario-encabezado p {
+    margin: 0;
+    color: #756D65;
+    font-size: 0.9rem;
+}
+
+/* CAMPOS */
+
+.campo-agenda {
+    margin-bottom: 22px;
+}
+
+.campo-agenda label {
+    display: block;
+    margin-bottom: 9px;
+    color: #263A32;
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
+.campo-agenda input,
+.campo-agenda select,
+.campo-agenda textarea {
+    display: block;
+    width: 100%;
+    min-height: 47px;
+    padding: 11px 14px;
+    color: #49382F;
+    background-color: #FFFFFF;
+    border: 1px solid #DCD3C8;
+    border-radius: 9px;
+    outline: none;
+    font-family: inherit;
+    font-size: 0.92rem;
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.campo-agenda textarea {
+    min-height: 110px;
+    resize: vertical;
+}
+
+.campo-agenda input:focus,
+.campo-agenda select:focus,
+.campo-agenda textarea:focus {
+    border-color: #87977D;
+    box-shadow: 0 0 0 3px rgba(135, 151, 125, 0.18);
+}
+
+.campo-agenda small {
+    display: block;
+    margin-top: 7px;
+    color: #756D65;
+    font-size: 0.8rem;
+    line-height: 1.5;
+}
+
+/* ERRORES */
+
+.errores-agenda {
+    margin-bottom: 22px;
+    padding: 15px 18px;
+    color: #963F36;
+    background-color: #FCEDEA;
+    border: 1px solid #EBC7C0;
+    border-radius: 9px;
+    font-size: 0.9rem;
+}
+
+.errores-agenda ul {
+    margin: 0;
+    padding-left: 20px;
+}
+
+.error-campo {
+    margin: 7px 0 0;
+    color: #A34D42;
+    font-size: 0.82rem;
+}
+
+/* BOTONES DEL FORMULARIO */
+
+.agenda-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 13px;
+    margin-top: 30px;
+}
+
+.agenda-acciones .boton-agenda {
+    margin-top: 0;
+}
+
+.boton-volver {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 19px;
+    color: #49382F;
+    background-color: #F7F1E8;
+    border: 1px solid #E9DFD2;
+    border-radius: 9px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition:
+        color 0.3s ease,
+        background-color 0.3s ease;
+}
+
+.boton-volver:hover {
+    color: #263A32;
+    background-color: #E7EDE3;
+}
+
+/* AGENDA VACÍA */
+
+.agenda-vacia {
+    max-width: 650px;
+    margin: 0 auto;
+    padding: 55px 30px;
+    text-align: center;
+    background-color: #E7EDE3;
+    border: 1px solid #DCE5D8;
+    border-radius: 18px;
+}
+
+.agenda-vacia-icono {
+    display: block;
+    margin-bottom: 15px;
+    font-size: 3rem;
+}
+
+.agenda-vacia h2 {
+    margin-bottom: 12px;
+    color: #263A32;
+    font-family: "Playfair Display", serif;
+    font-size: 1.8rem;
+}
+
+.agenda-vacia p {
+    max-width: 460px;
+    margin: 0 auto;
+    color: #756D65;
+    line-height: 1.8;
+}
+
+/* MENSAJE INFERIOR */
+
+.agenda-mensaje {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    margin-top: 50px;
+    padding: 22px;
+    color: #49382F;
+    background-color: #F7F1E8;
+    border-radius: 12px;
+}
+
+.agenda-mensaje p {
+    margin: 0;
+    font-family: "Playfair Display", serif;
+    font-size: 1.05rem;
+    font-style: italic;
+    text-align: center;
+}
+
+.agenda-mensaje span {
+    color: #C9784B;
+    font-size: 1.1rem;
+}
+
+/* TABLETAS */
+
+@media (max-width: 850px) {
+    .agenda-lista {
+        grid-template-columns: 1fr;
+    }
+
+    .agenda-formulario {
+        padding: 28px;
+    }
+}
+
+/* CELULARES */
+
+@media (max-width: 600px) {
+    .agenda-contenedor {
+        width: 90%;
+        padding: 38px 0 45px;
+    }
+
+    .agenda-encabezado {
+        margin-bottom: 35px;
+    }
+
+    .agenda-encabezado h1 {
+        font-size: 2.3rem;
+    }
+
+    .agenda-encabezado > p {
+        font-size: 0.93rem;
+    }
+
+    .agenda-formulario {
+        padding: 22px 18px;
+    }
+
+    .agenda-formulario-encabezado {
+        gap: 12px;
+    }
+
+    .agenda-formulario-encabezado h2 {
+        font-size: 1.3rem;
+    }
+
+    .agenda-acciones {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .agenda-acciones .boton-agenda,
+    .boton-volver {
+        width: 100%;
+    }
+
+    .cita-tarjeta {
+        padding: 20px;
+    }
+
+    .cita-tarjeta-encabezado {
+        flex-direction: column;
+    }
+
+    .agenda-mensaje {
+        gap: 9px;
+        padding: 18px 12px;
+    }
+
+    .agenda-mensaje p {
+        font-size: 0.95rem;
+    }
+}

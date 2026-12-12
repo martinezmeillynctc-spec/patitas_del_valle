@@ -1,70 +1,112 @@
 
 {% extends 'base.html' %}
+{% load static %}
 
-{% block titulo %}
-    Registro | Patitas del Valle
+{% block titulo %}Crear cuenta | Patitas del Valle{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/usuarios.css' %}">
 {% endblock %}
 
 {% block contenido %}
 
-    <h2>Crear una cuenta</h2>
+<section class="pagina-cuenta">
 
-    {% include 'incluidos/errores.html' %}
+    <header class="encabezado-cuenta">
+        <span class="cuenta-etiqueta">BIENVENIDO A PATITAS DEL VALLE</span>
 
-    <form method="POST">
-        {% csrf_token %}
+        <h1>Únete a nuestra familia</h1>
 
-        <div>
-            <label for="nombre">Nombre:</label>
-            <input type="text" id="nombre" name="nombre" required>
+        <p>
+            Crea tu cuenta y guarda en un solo lugar todo lo relacionado
+            con tus compañeros de vida.
+        </p>
+    </header>
+
+    <div class="tarjeta-formulario-cuenta">
+
+        <div class="formulario-cuenta-encabezado">
+            <span class="cuenta-icono">🐾</span>
+
+            <div>
+                <h2>Crear mi cuenta</h2>
+                <p>Completa tus datos para comenzar.</p>
+            </div>
         </div>
 
-        <div>
-            <label for="apellido">Apellido:</label>
-            <input type="text" id="apellido" name="apellido" required>
-        </div>
+        {% include 'incluidos/errores.html' %}
 
-        <div>
-            <label for="username">Nombre de usuario:</label>
-            <input type="text" id="username" name="username" required>
-        </div>
+        <form method="POST" class="formulario-cuenta">
 
-        <div>
-            <label for="correo">Correo electrónico:</label>
-            <input type="email" id="correo" name="correo" required>
-        </div>
+            {% csrf_token %}
 
-        <div>
-            <label for="telefono">Teléfono:</label>
-            <input type="text" id="telefono" name="telefono">
-        </div>
+            <div class="campo-cuenta">
+                <label for="nombre">Nombre</label>
+                <input type="text" id="nombre" name="nombre" required autocomplete="given-name">
+            </div>
 
-        <div>
-            <label for="direccion">Dirección:</label>
-            <input type="text" id="direccion" name="direccion">
-        </div>
+            <div class="campo-cuenta">
+                <label for="apellido">Apellido</label>
+                <input type="text" id="apellido" name="apellido" required autocomplete="family-name">
+            </div>
 
-        <div>
-            <label for="barrio">Barrio:</label>
-            <input type="text" id="barrio" name="barrio">
-        </div>
+            <div class="campo-cuenta">
+                <label for="username">Nombre de usuario</label>
+                <input type="text" id="username" name="username" required autocomplete="username">
+            </div>
 
-        <div>
-            <label for="password">Contraseña:</label>
-            <input type="password" id="password" name="password" required>
-        </div>
+            <div class="campo-cuenta">
+                <label for="correo">Correo electrónico</label>
+                <input type="email" id="correo" name="correo" required autocomplete="email">
+            </div>
 
-        <div>
-            <label for="confirmar_password">Confirmar contraseña:</label>
-            <input type="password" id="confirmar_password" name="confirmar_password" required>
-        </div>
+            <div class="campo-cuenta">
+                <label for="telefono">Teléfono</label>
+                <input type="text" id="telefono" name="telefono" autocomplete="tel">
+            </div>
 
-        <button type="submit">Registrarme</button>
-    </form>
+            <div class="campo-cuenta">
+                <label for="direccion">Dirección</label>
+                <input type="text" id="direccion" name="direccion" autocomplete="street-address">
+            </div>
 
-    <p>
-        ¿Ya tienes una cuenta?
-        <a href="{% url 'iniciar_sesion' %}">Inicia sesión</a>
-    </p>
+            <div class="campo-cuenta">
+                <label for="barrio">Barrio</label>
+                <input type="text" id="barrio" name="barrio">
+            </div>
+
+            <div class="campo-cuenta">
+                <label for="password">Contraseña</label>
+                <input type="password" id="password" name="password" required autocomplete="new-password">
+            </div>
+
+            <div class="campo-cuenta">
+                <label for="confirmar_password">Confirmar contraseña</label>
+                <input type="password" id="confirmar_password" name="confirmar_password" required autocomplete="new-password">
+            </div>
+
+            <div class="acciones-cuenta">
+                <button type="submit">
+                    Crear mi cuenta
+                    <span>→</span>
+                </button>
+            </div>
+
+        </form>
+
+        <p class="registro-alternativo">
+            ¿Ya tienes una cuenta?
+            <a href="{% url 'iniciar_sesion' %}">Inicia sesión</a>
+        </p>
+
+    </div>
+
+    <div class="mensaje-cuenta">
+        <span>♡</span>
+        <p>Gracias por hacer parte de nuestra familia.</p>
+        <span>♡</span>
+    </div>
+
+</section>
 
 {% endblock %}

@@ -1,332 +1,155 @@
-
-/* =========================================
-   INICIO - PATITAS DEL VALLE
-========================================= */
-
+/* Página de inicio */
 .portada-inicio {
+    position: relative;
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr);
     align-items: center;
-    gap: 45px;
-    min-height: 490px;
-    padding: 45px 35px;
-    background-color: #FBE4D8;
-    border-radius: 22px;
+    gap: clamp(24px, 4vw, 60px);
+    min-height: 520px;
+    padding: clamp(28px, 5vw, 66px);
     overflow: hidden;
-}
-
-/* =========================================
-   TEXTO DE BIENVENIDA
-========================================= */
-
-.portada-texto {
-    max-width: 570px;
-    padding: 15px;
-}
-
-.portada-etiqueta {
-    display: inline-block;
-    padding: 9px 17px;
-    margin-bottom: 22px;
-    background-color: #DFB6B2;
-    color: #522B5B;
+    border: 1px solid #EDE3D6;
     border-radius: 30px;
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: 1px;
+    background: linear-gradient(115deg, #FBF7F0 0%, #F5EEE3 58%, #E7EBDD 100%);
+}
+.portada-texto { position: relative; z-index: 2; max-width: 590px; }
+.portada-etiqueta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 25px;
+    padding: 8px 15px;
+    border: 1px solid #D9E0D2;
+    border-radius: 40px;
+    background: rgba(255,255,255,.65);
+    color: var(--verde-bosque);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .12em;
     text-transform: uppercase;
 }
-
+.portada-etiqueta span { color: var(--terracota); font-size: 17px; }
+.portada-saludo { margin-bottom: 12px; color: var(--terracota); font-size: 15px; font-weight: 750; letter-spacing: .04em; }
 .portada-texto h1 {
-    color: #190019;
-    font-family: Georgia, "Times New Roman", serif;
-    font-size: clamp(34px, 4vw, 52px);
-    line-height: 1.13;
+    max-width: 590px;
     margin-bottom: 22px;
+    color: var(--verde-profundo);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(42px, 5vw, 67px);
+    font-weight: 500;
+    letter-spacing: -.045em;
+    line-height: 1.04;
 }
-
-.portada-descripcion,
-.portada-mensaje {
-    color: #655765;
-    font-size: 16px;
-    line-height: 1.8;
-    margin-bottom: 18px;
-}
-
-.portada-texto h2 {
-    color: #522B5B;
-    font-size: 25px;
-    margin: 20px 0 10px;
-}
-
-/* =========================================
-   BOTONES
-========================================= */
-
-.portada-botones {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 13px;
-    margin-top: 25px;
-}
-
-.boton-principal,
-.boton-secundario {
+.portada-texto h1 em { color: var(--terracota); font-weight: 500; }
+.portada-descripcion { max-width: 510px; color: #6F665D; font-size: 16px; line-height: 1.85; }
+.portada-botones { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+.boton-principal, .boton-secundario, .boton-claro {
     display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 15px;
     min-height: 49px;
-    padding: 12px 23px;
-    border-radius: 30px;
-    font-size: 14px;
-    font-weight: 700;
-    text-decoration: none;
-    transition: all 0.3s ease;
-}
-
-.boton-principal {
-    background-color: #522B5B;
-    color: #FFFFFF;
-    border: 2px solid #522B5B;
-}
-
-.boton-principal span {
-    font-size: 21px;
-    line-height: 1;
-}
-
-.boton-principal:hover {
-    background-color: #854F6C;
-    border-color: #854F6C;
-    color: #FFFFFF;
-    transform: translateY(-3px);
-}
-
-.boton-secundario {
-    background-color: transparent;
-    color: #522B5B;
-    border: 2px solid #854F6C;
-}
-
-.boton-secundario:hover {
-    background-color: #DFB6B2;
-    color: #190019;
-    transform: translateY(-3px);
-}
-
-/* =========================================
-   DESTACADOS
-========================================= */
-
-.portada-destacados {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 22px;
-    margin-top: 32px;
-}
-
-.destacado {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    color: #522B5B;
-    font-size: 13px;
-    font-weight: 600;
-}
-
-.destacado-icono {
-    color: #854F6C;
-    font-size: 21px;
-}
-
-/* =========================================
-   FOTOGRAFÍA
-========================================= */
-
-.portada-fotografia {
-    position: relative;
-    min-height: 390px;
-    display: flex;
     align-items: center;
     justify-content: center;
-    padding: 15px;
+    gap: 16px;
+    padding: 12px 22px;
+    border-radius: 40px;
+    font-size: 13px;
+    font-weight: 750;
+    text-decoration: none;
+    transition: transform .22s ease, background .22s ease, box-shadow .22s ease;
 }
-
+.boton-principal { background: var(--verde-bosque); color: white; box-shadow: 0 8px 18px rgba(38,58,50,.17); }
+.boton-principal:hover { background: var(--terracota); color: white; transform: translateY(-3px); box-shadow: 0 12px 22px rgba(201,120,75,.2); }
+.boton-principal span, .boton-claro span { font-size: 20px; line-height: 1; }
+.boton-secundario { border: 1px solid #AAB69F; background: rgba(255,255,255,.4); color: var(--verde-bosque); }
+.boton-secundario:hover { background: var(--salvia-claro); color: var(--verde-profundo); transform: translateY(-3px); }
+.portada-destacados { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 34px; }
+.destacado { display: flex; align-items: center; gap: 8px; color: #5F6E5C; font-size: 12px; font-weight: 700; }
+.destacado-icono { color: var(--terracota); font-size: 20px; }
+.portada-fotografia { position: relative; min-height: 410px; display: flex; align-items: center; justify-content: center; }
+.fotografia-mancha { position: absolute; width: 95%; height: 95%; border-radius: 48% 52% 42% 58% / 55% 43% 57% 45%; background: #DCE4D5; transform: rotate(-5deg); }
 .fotografia-marco {
+    position: relative;
     width: 100%;
-    height: 390px;
+    height: 405px;
     overflow: hidden;
+    border: 9px solid rgba(255,255,255,.78);
     border-radius: 48% 48% 25px 25px;
-    background-color: #DFB6B2;
-    box-shadow: 0 15px 35px rgba(25, 0, 25, 0.16);
+    background: #E6E0D4;
+    box-shadow: 0 22px 45px rgba(38,58,50,.17);
 }
-
-.fotografia-perrito {
-    width: 100%;
-    height: 100%;
-    display: block;
-    object-fit: cover;
-    object-position: center 45%;
-}
-
-/* =========================================
-   ETIQUETA SOBRE LA FOTOGRAFÍA
-========================================= */
-
+.fotografia-perrito { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 43%; }
 .etiqueta-fotografia {
     position: absolute;
-    bottom: 35px;
-    left: -5px;
+    z-index: 2;
+    bottom: 22px;
+    left: -22px;
     display: flex;
     align-items: center;
-    gap: 13px;
-    max-width: 270px;
-    padding: 15px 20px;
-    background-color: #FFFFFF;
-    border-radius: 15px;
-    box-shadow: 0 8px 25px rgba(25, 0, 25, 0.14);
-}
-
-.etiqueta-corazon {
-    color: #854F6C;
-    font-size: 30px;
-}
-
-.etiqueta-fotografia strong {
-    color: #2B124C;
-    font-size: 14px;
-}
-
-.etiqueta-fotografia p {
-    color: #655765;
-    font-size: 11px;
-    margin: 3px 0 0;
-}
-
-/* =========================================
-   TARJETAS DE BENEFICIOS
-========================================= */
-
-.beneficios-inicio {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 22px;
-    margin-top: 28px;
-}
-
-.beneficio {
-    padding: 25px 22px;
-    background-color: #FFFFFF;
-    border: 1px solid #DFB6B2;
+    gap: 12px;
+    max-width: 265px;
+    padding: 13px 18px;
+    border: 1px solid #EEE7DD;
     border-radius: 17px;
-    text-align: center;
-    box-shadow: 0 5px 18px rgba(25, 0, 25, 0.06);
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    background: var(--blanco);
+    box-shadow: 0 12px 30px rgba(38,58,50,.14);
 }
+.etiqueta-corazon { color: var(--terracota); font-size: 31px; }
+.etiqueta-fotografia strong { color: var(--verde-bosque); font-size: 13px; }
+.etiqueta-fotografia p { margin: 2px 0 0; color: #84796E; font-size: 11px; }
+.detalle-huella { position: absolute; z-index: 2; color: var(--terracota); opacity: .65; }
+.huella-uno { top: 9px; right: -10px; font-size: 31px; transform: rotate(20deg); }
+.huella-dos { bottom: 8px; right: 5px; font-size: 27px; }
 
-.beneficio:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 10px 25px rgba(25, 0, 25, 0.12);
-}
-
-.beneficio-icono {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 48px;
-    height: 48px;
-    margin-bottom: 12px;
-    background-color: #FBE4D8;
-    color: #854F6C;
-    border-radius: 50%;
-    font-size: 24px;
-}
-
-.beneficio h3 {
-    color: #2B124C;
-    font-size: 18px;
-    margin-bottom: 8px;
-}
-
-.beneficio p {
-    color: #655765;
-    font-size: 13px;
-    line-height: 1.6;
-    margin: 0;
-}
-
-/* =========================================
-   RESPONSIVE
-========================================= */
+.franja-confianza { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin: 24px 0 62px; padding: 22px 28px; border: 1px solid var(--borde); border-radius: 19px; background: rgba(255,254,251,.75); }
+.franja-confianza > div { display: flex; align-items: center; justify-content: center; gap: 13px; }
+.franja-confianza > div > span { color: var(--terracota); font-size: 27px; }
+.franja-confianza p { display: flex; flex-direction: column; margin: 0; color: var(--verde-bosque); font-size: 13px; }
+.franja-confianza small { color: #897E72; font-size: 11px; }
+.descubre-seccion { padding: 5px 0 60px; }
+.titulo-seccion { max-width: 680px; margin: 0 auto 28px; text-align: center; }
+.titulo-seccion > span, .mensaje-final-inicio > div > span { color: var(--terracota); font-size: 11px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+.titulo-seccion h2 { margin: 8px 0 10px; color: var(--verde-profundo); font-family: Georgia, serif; font-size: clamp(28px, 3.5vw, 40px); font-weight: 500; }
+.titulo-seccion p { font-size: 14px; }
+.tarjetas-descubre { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.tarjeta-descubre { min-height: 215px; display: flex; flex-direction: column; justify-content: space-between; padding: 25px; border: 1px solid var(--borde); border-radius: 21px; background: var(--blanco); text-decoration: none; box-shadow: 0 8px 25px rgba(38,58,50,.05); transition: transform .25s ease, box-shadow .25s ease; }
+.tarjeta-descubre:hover { transform: translateY(-6px); box-shadow: var(--sombra); }
+.tarjeta-productos { background: linear-gradient(145deg, #FFFEFB, #F1E8DA); }
+.tarjeta-mascotas { background: linear-gradient(145deg, #F8FAF5, #E7EDE2); }
+.tarjeta-citas { background: linear-gradient(145deg, #FFFBF7, #F3E2D7); }
+.tarjeta-icono { display: grid; width: 45px; height: 45px; place-items: center; border-radius: 50%; background: rgba(255,255,255,.8); color: var(--terracota); font-size: 24px; }
+.tarjeta-descubre h3 { margin: 15px 0 7px; color: var(--verde-bosque); font-family: Georgia, serif; font-size: 21px; }
+.tarjeta-descubre p { margin-bottom: 12px; font-size: 13px; }
+.tarjeta-descubre b { color: var(--terracota); font-size: 12px; }
+.tarjeta-descubre b span { padding-left: 5px; font-size: 17px; }
+.mensaje-final-inicio { display: flex; align-items: center; justify-content: space-between; gap: 25px; padding: 32px 38px; border-radius: 22px; background: var(--verde-bosque); }
+.mensaje-final-inicio h2 { max-width: 650px; margin: 7px 0 0; color: #FFFCF5; font-family: Georgia, serif; font-size: clamp(23px, 3vw, 32px); font-weight: 500; }
+.boton-claro { flex-shrink: 0; background: var(--crema); color: var(--verde-bosque); }
+.boton-claro:hover { background: white; color: var(--verde-profundo); transform: translateY(-2px); }
 
 @media (max-width: 900px) {
-
-    .portada-inicio {
-        grid-template-columns: 1fr 1fr;
-        gap: 20px;
-        padding: 30px 20px;
-    }
-
-    .portada-texto {
-        padding: 5px;
-    }
-
-    .fotografia-marco {
-        height: 330px;
-    }
-
-    .portada-fotografia {
-        min-height: 330px;
-    }
-
-    .etiqueta-fotografia {
-        left: -10px;
-        bottom: 20px;
-    }
+    .portada-inicio { grid-template-columns: 1fr 1fr; gap: 22px; padding: 34px 28px; }
+    .portada-fotografia { min-height: 340px; }
+    .fotografia-marco { height: 335px; }
+    .portada-texto h1 { font-size: clamp(38px, 5vw, 52px); }
+    .etiqueta-fotografia { left: -12px; }
+    .tarjetas-descubre { gap: 12px; }
+    .tarjeta-descubre { padding: 19px; }
 }
-
 @media (max-width: 650px) {
-
-    .portada-inicio {
-        grid-template-columns: 1fr;
-        padding: 28px 20px;
-    }
-
-    .portada-texto {
-        max-width: 100%;
-    }
-
-    .portada-texto h1 {
-        font-size: 36px;
-    }
-
-    .portada-fotografia {
-        min-height: 300px;
-        padding: 5px;
-    }
-
-    .fotografia-marco {
-        height: 300px;
-    }
-
-    .etiqueta-fotografia {
-        left: 0;
-        bottom: 15px;
-    }
-
-    .beneficios-inicio {
-        grid-template-columns: 1fr;
-    }
-
-    .portada-botones {
-        flex-direction: column;
-        align-items: stretch;
-    }
-
-    .boton-principal,
-    .boton-secundario {
-        width: 100%;
-    }
+    .portada-inicio { grid-template-columns: 1fr; padding: 30px 21px 25px; border-radius: 22px; }
+    .portada-texto h1 { max-width: 460px; font-size: clamp(40px, 11vw, 54px); }
+    .portada-descripcion { font-size: 14px; }
+    .portada-botones { flex-direction: column; align-items: stretch; }
+    .boton-principal, .boton-secundario { width: 100%; }
+    .portada-destacados { gap: 12px 17px; margin-top: 24px; }
+    .destacado { font-size: 11px; }
+    .portada-fotografia { min-height: 300px; margin-top: 5px; }
+    .fotografia-marco { height: 300px; border-radius: 42% 42% 20px 20px; }
+    .etiqueta-fotografia { left: 0; bottom: 13px; }
+    .huella-uno { right: 0; }
+    .franja-confianza { grid-template-columns: 1fr; gap: 14px; margin: 18px 0 42px; padding: 20px; }
+    .franja-confianza > div { justify-content: flex-start; }
+    .tarjetas-descubre { grid-template-columns: 1fr; }
+    .tarjeta-descubre { min-height: 180px; }
+    .mensaje-final-inicio { flex-direction: column; align-items: stretch; padding: 27px 23px; }
+    .boton-claro { width: 100%; }
 }

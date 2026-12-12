@@ -2,7 +2,7 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block titulo %}Detalle del pedido | Patitas del Valle{% endblock %}
+{% block titulo %}Pedido #{{ pedido.id }} | Patitas del Valle{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/pedidos.css' %}">
@@ -12,54 +12,110 @@
 
 <section class="pedidos-contenedor">
 
-    <h1>Pedido #{{ pedido.id }}</h1>
+    <header class="encabezado-seccion">
+        <span class="pedidos-etiqueta">GRACIAS POR TU COMPRA</span>
 
-    <div class="pedido-tarjeta">
-
-        <p>
-            <strong>Fecha:</strong>
-            {{ pedido.creado_en|date:"d/m/Y H:i" }}
-        </p>
+        <h1>Detalle de tu pedido</h1>
 
         <p>
-            <strong>Estado:</strong>
-            {{ pedido.get_estado_display }}
+            Aquí puedes consultar toda la información de tu compra.
         </p>
+    </header>
 
-        <p>
-            <strong>Dirección:</strong>
-            {{ pedido.direccion_entrega }}
-        </p>
+    <article class="pedido-tarjeta">
 
-        <p>
-            <strong>Método de pago:</strong>
-            {{ pedido.get_metodo_pago_display }}
-        </p>
-
-        {% if pedido.notas %}
-            <p><strong>Notas:</strong> {{ pedido.notas }}</p>
-        {% endif %}
-
-        <h2>Productos comprados</h2>
-
-        {% for detalle in pedido.detalles.all %}
-            <div class="pedido-resumen-item">
-                <span>
-                    {{ detalle.nombre_producto }} × {{ detalle.cantidad }}
-                </span>
-
-                <strong>${{ detalle.subtotal|floatformat:2 }}</strong>
+        <div class="pedido-detalle-encabezado">
+            <div>
+                <span class="pedido-detalle-etiqueta">Número de pedido</span>
+                <h2>Pedido #{{ pedido.id }}</h2>
             </div>
-        {% endfor %}
 
-        <div class="pedido-total">
-            Total: ${{ pedido.total|floatformat:2 }}
+            <span class="pedido-detalle-icono">🐾</span>
         </div>
 
-        <a href="{% url 'listar_pedidos' %}" class="boton-volver">
-            Volver a mis pedidos
-        </a>
+        <div class="pedido-datos-grid">
 
+            <div class="pedido-dato">
+                <span>Fecha de compra</span>
+                <strong>{{ pedido.creado_en|date:"d/m/Y H:i" }}</strong>
+            </div>
+
+            <div class="pedido-dato">
+                <span>Estado del pedido</span>
+                <strong>{{ pedido.get_estado_display }}</strong>
+            </div>
+
+            <div class="pedido-dato">
+                <span>Dirección de entrega</span>
+                <strong>{{ pedido.direccion_entrega }}</strong>
+            </div>
+
+            <div class="pedido-dato">
+                <span>Método de pago</span>
+                <strong>{{ pedido.get_metodo_pago_display }}</strong>
+            </div>
+
+        </div>
+
+        {% if pedido.notas %}
+            <div class="pedido-notas">
+                <strong>Notas adicionales</strong>
+                <p>{{ pedido.notas }}</p>
+            </div>
+        {% endif %}
+
+        <div class="pedido-productos">
+
+            <div class="pedido-productos-encabezado">
+                <h2>Productos comprados</h2>
+                <span>Tu selección</span>
+            </div>
+
+            {% for detalle in pedido.detalles.all %}
+
+                <div class="pedido-resumen-item">
+                    <div>
+                        <span class="pedido-producto-nombre">
+                            {{ detalle.nombre_producto }}
+                        </span>
+
+                        <span class="pedido-producto-cantidad">
+                            Cantidad: {{ detalle.cantidad }}
+                        </span>
+                    </div>
+
+                    <strong>
+                        ${{ detalle.subtotal|floatformat:2 }}
+                    </strong>
+                </div>
+
+            {% empty %}
+
+                <p class="pedido-sin-productos">
+                    No hay productos registrados en este pedido.
+                </p>
+
+            {% endfor %}
+
+        </div>
+
+        <div class="pedido-total">
+            <span>Total de la compra</span>
+            <strong>${{ pedido.total|floatformat:2 }}</strong>
+        </div>
+
+        <div class="pedido-detalle-acciones">
+            <a href="{% url 'listar_pedidos' %}" class="boton-volver">
+                ← Volver a mis pedidos
+            </a>
+        </div>
+
+    </article>
+
+    <div class="pedidos-mensaje">
+        <span>♡</span>
+        <p>Gracias por confiar en Patitas del Valle.</p>
+        <span>♡</span>
     </div>
 
 </section>

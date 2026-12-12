@@ -1,134 +1,92 @@
-
 {% load static %}
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#263A32">
+    <meta name="description" content="Patitas del Valle: productos, cuidado y bienestar para los compañeros que hacen parte de tu familia.">
 
     <title>{% block titulo %}Patitas del Valle{% endblock %}</title>
-
-    <!-- Favicon -->
     <link rel="icon" type="image/png" href="{% static 'img/favicon_patitas_del_valle.png' %}">
-
-    <!-- Estilos generales -->
     <link rel="stylesheet" href="{% static 'css/estilos.css' %}">
-
-    <!-- Estilos adicionales de cada página -->
-    {% block extra_css %}
-    {% endblock %}
+    {% block extra_css %}{% endblock %}
 </head>
-
 <body>
+    <div class="barra-superior">
+        <span>♡ Hecho con amor para quienes hacen parte de tu familia</span>
+        <span>Bienestar, cuidado y muchas patitas felices</span>
+    </div>
 
-    <!-- Encabezado principal -->
     <header class="encabezado">
-
         <div class="contenedor-encabezado">
-
-            <!-- Logo -->
-            <a href="{% url 'inicio' %}" class="contenedor-logo">
-                <img
-                    src="{% static 'img/logo_patitas_del_valle.png' %}"
-                    alt="Logo de Patitas del Valle"
-                    class="logo"
-                >
+            <a href="{% url 'inicio' %}" class="contenedor-logo" aria-label="Ir al inicio de Patitas del Valle">
+                <img src="{% static 'img/logo_patitas_del_valle.png' %}" alt="Logo de Patitas del Valle" class="logo">
             </a>
 
-            <!-- Navegación -->
-            <nav class="navegacion">
-
+            <nav class="navegacion" aria-label="Navegación principal">
                 <a href="{% url 'inicio' %}">Inicio</a>
-
                 <a href="{% url 'listar_productos' %}">Catálogo</a>
-
-                <a href="{% url 'ver_carrito' %}">
-                    Carrito
-                    <span class="contador-carrito">
-                        ({{ carrito_cantidad|default:0 }})
-                    </span>
-                </a>
-
+                <a href="{% url 'ver_carrito' %}" class="enlace-carrito">Carrito <span class="contador-carrito">{{ carrito_cantidad|default:0 }}</span></a>
                 {% if user.is_authenticated %}
-
+                    <a href="{% url 'listar_mascotas' %}">Mis mascotas</a>
                     <a href="{% url 'listar_citas' %}">Mis citas</a>
-
-                    <span class="saludo-usuario">
-                        Hola, {{ user.first_name|default:user.username }}
-                    </span>
-
-                    <form
-                        method="POST"
-                        action="{% url 'cerrar_sesion' %}"
-                        class="formulario-cerrar-sesion"
-                    >
+                    <a href="{% url 'listar_pedidos' %}">Mis pedidos</a>
+                    <span class="saludo-usuario">Hola, {{ user.first_name|default:user.username }}</span>
+                    <form method="POST" action="{% url 'cerrar_sesion' %}" class="formulario-cerrar-sesion">
                         {% csrf_token %}
-                        <button type="submit" class="boton-cerrar-sesion">
-                            Cerrar sesión
-                        </button>
+                        <button type="submit" class="boton-cerrar-sesion">Cerrar sesión</button>
                     </form>
-
                 {% else %}
-
-                    <a href="{% url 'iniciar_sesion' %}">
-                        Iniciar sesión
-                    </a>
-
-                    <a href="{% url 'registro' %}" class="enlace-registro">
-                        Registrarse
-                    </a>
-
+                    <a href="{% url 'iniciar_sesion' %}">Iniciar sesión</a>
+                    <a href="{% url 'registro' %}" class="enlace-registro">Crear cuenta</a>
                 {% endif %}
-
             </nav>
-
         </div>
-
     </header>
 
-    <!-- Contenido principal -->
     <main class="contenido-principal">
-
-        <!-- Mensajes del sistema -->
         {% if messages %}
             <div class="contenedor-mensajes">
                 {% for mensaje in messages %}
-                    <div class="mensaje {{ mensaje.tags }}">
-                        {{ mensaje }}
-                    </div>
+                    <div class="mensaje {{ mensaje.tags }}">{{ mensaje }}</div>
                 {% endfor %}
             </div>
         {% endif %}
-
-        {% block contenido %}
-        {% endblock %}
-
+        {% block contenido %}{% endblock %}
     </main>
 
-    <!-- Pie de página -->
     <footer class="pie-pagina">
-
         <div class="contenedor-pie">
-
-            <img
-                src="{% static 'img/logo_patitas_del_valle.png' %}"
-                alt="Patitas del Valle"
-                class="logo-pie"
-            >
-
-            <p>
-                Cuidamos, consentimos y acompañamos a quienes
-                llenan nuestros días de alegría.
-            </p>
-
-            <p class="derechos">
-                &copy; {% now "Y" %} Patitas del Valle.
-                Todos los derechos reservados.
-            </p>
-
+            <div class="pie-marca">
+                <a href="{% url 'inicio' %}">
+                    <img src="{% static 'img/logo_patitas_del_valle.png' %}" alt="Patitas del Valle" class="logo-pie">
+                </a>
+                <p>Pequeños cuidados, grandes momentos.<br>Porque ellos también son familia.</p>
+            </div>
+            <div class="pie-enlaces">
+                <h3>Explora</h3>
+                <a href="{% url 'inicio' %}">Inicio</a>
+                <a href="{% url 'listar_productos' %}">Catálogo</a>
+                <a href="{% url 'ver_carrito' %}">Carrito</a>
+            </div>
+            <div class="pie-enlaces">
+                <h3>Tu espacio</h3>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'listar_mascotas' %}">Mis mascotas</a>
+                    <a href="{% url 'listar_citas' %}">Mis citas</a>
+                    <a href="{% url 'listar_pedidos' %}">Mis pedidos</a>
+                {% else %}
+                    <a href="{% url 'registro' %}">Crear cuenta</a>
+                    <a href="{% url 'iniciar_sesion' %}">Iniciar sesión</a>
+                {% endif %}
+            </div>
+            <div class="pie-frase">
+                <span>♡</span>
+                <p>Una vida más feliz<br>comienza con una patita.</p>
+            </div>
         </div>
-
+        <div class="derechos">© {% now "Y" %} Patitas del Valle · Todos los derechos reservados.</div>
     </footer>
-
 </body>
 </html>

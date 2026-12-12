@@ -1,64 +1,95 @@
 
 {% extends "base.html" %}
+{% load static %}
 
-{% block titulo %}Catálogo de productos{% endblock %}
+{% block titulo %}Catálogo | Patitas del Valle{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/catalogo.css' %}">
+{% endblock %}
 
 {% block contenido %}
 
-<section class="container py-4">
+<section class="catalogo-contenedor">
 
-    <h1 class="mb-4">Nuestro catálogo</h1>
+    <header class="catalogo-encabezado">
+        <span class="catalogo-etiqueta">PARA EL BIENESTAR DE TU MASCOTA</span>
 
-    <p>Encuentra productos para el cuidado y bienestar de tus mascotas.</p>
+        <h1>Nuestro catálogo</h1>
+
+        <p>
+            Encuentra productos pensados para consentir, cuidar
+            y acompañar a tus compañeros de vida.
+        </p>
+
+        <div class="catalogo-decoracion">
+            <span>♡</span>
+            <span>🐾</span>
+            <span>♡</span>
+        </div>
+    </header>
 
     {% if productos %}
 
-        <div class="row g-4">
+        <div class="catalogo-resultados">
+            <h2>Descubre nuestros productos</h2>
+            <p>Todo lo que necesitan para estar felices y saludables.</p>
+        </div>
+
+        <div class="catalogo-grid">
 
             {% for producto in productos %}
 
-                <div class="col-md-6 col-lg-4">
+                <article class="producto-tarjeta">
 
-                    <article class="card h-100 shadow-sm">
+                    <div class="producto-imagen-contenedor">
 
                         {% if producto.imagen %}
                             <img
                                 src="{{ producto.imagen.url }}"
-                                class="card-img-top"
                                 alt="{{ producto.nombre }}"
+                                class="producto-imagen"
                             >
+                        {% else %}
+                            <div class="producto-sin-imagen">
+                                <span>🐾</span>
+                                <p>Imagen próximamente</p>
+                            </div>
                         {% endif %}
 
-                        <div class="card-body">
+                        <span class="producto-etiqueta">
+                            {{ producto.categoria.nombre }}
+                        </span>
 
-                            <h2 class="card-title h5">
-                                {{ producto.nombre }}
-                            </h2>
+                    </div>
 
-                            <p class="text-muted">
-                                {{ producto.categoria.nombre }}
-                            </p>
+                    <div class="producto-informacion">
 
-                            <p class="card-text">
-                                {{ producto.descripcion|truncatewords:20 }}
-                            </p>
+                        <h3>{{ producto.nombre }}</h3>
 
-                            <p class="fw-bold">
+                        <p class="producto-descripcion">
+                            {{ producto.descripcion|truncatewords:20 }}
+                        </p>
+
+                        <div class="producto-pie">
+
+                            <p class="producto-precio">
                                 ${{ producto.precio|floatformat:2 }}
                             </p>
 
                             <a
                                 href="{% url 'detalle_producto' producto.id %}"
-                                class="btn btn-primary"
+                                class="producto-boton"
                             >
                                 Ver detalles
+                                <span>→</span>
                             </a>
 
                         </div>
 
-                    </article>
+                    </div>
 
-                </div>
+                </article>
 
             {% endfor %}
 
@@ -66,13 +97,25 @@
 
     {% else %}
 
-        <div class="alert alert-info">
-            Actualmente no hay productos disponibles.
+        <div class="catalogo-vacio">
+            <span class="catalogo-vacio-icono">🐾</span>
+
+            <h2>¡Pronto tendremos novedades!</h2>
+
+            <p>
+                Actualmente no hay productos disponibles.
+                Vuelve pronto para descubrir nuestras novedades.
+            </p>
         </div>
 
     {% endif %}
 
+    <div class="catalogo-mensaje">
+        <span>♡</span>
+        <p>Porque ellos merecen lo mejor, todos los días.</p>
+        <span>♡</span>
+    </div>
+
 </section>
 
 {% endblock %}
-    
