@@ -4,11 +4,20 @@ from django.contrib.auth import authenticate, login, logout
 from django.contrib import messages
 from django.contrib.auth.models import User
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.tokens import default_token_generator
+from django.core.validators import EmailValidator
+from django.core.exceptions import ValidationError
+from django.utils.encoding import force_str
+from django.utils.http import urlsafe_base64_decode
 from django.views.decorators.http import require_POST
 from django.views.decorators.cache import never_cache
 
+import requests
+
 from .models import Perfil, Mascota
 from .forms import MascotaForm
+from .servicios_correo import enviar_correo_brevo
+from .servicios_verificacion import construir_correo_verificacion
 
 
 def registro(request):
@@ -31,11 +40,19 @@ def registro(request):
         if not all([nombre, apellido, username, correo, password]):
             errores.append('Todos los campos obligatorios deben completarse.')
 
-        if User.objects.filter(username=username).exists():
+        if username and User.objects.filter(
+            username__iexact=username
+        ).exists():
             errores.append('El nombre de usuario ya está registrado.')
 
-        if User.objects.filter(email=correo).exists():
-            errores.append('El correo electrónico ya está registrado.')
+        if correo:
+            try:
+                EmailValidator()(correo)
+            except ValidationError:
+                errores.append('Ingresa una dirección de correo electrónico válida.')
+
+            if User.objects.filter(email__iexact=correo).exists():
+                errores.append('El correo electrónico ya está registrado.')
 
         if password != confirmar_password:
             errores.append('Las contraseñas no coinciden.')
@@ -55,7 +72,8 @@ def registro(request):
             first_name=nombre,
             last_name=apellido,
             email=correo,
-            password=password
+            password=password,
+            is_active=False
         )
 
         Perfil.objects.create(
@@ -65,14 +83,82 @@ def registro(request):
             barrio=barrio
         )
 
+        try:
+            asunto, contenido_html, contenido_texto = (
+                construir_correo_verificacion(request, usuario)
+            )
+
+            enviar_correo_brevo(
+                destinatario=correo,
+                asunto=asunto,
+                contenido_html=contenido_html,
+                contenido_texto=contenido_texto
+            )
+
+        except (requests.RequestException, ValueError):
+            usuario.delete()
+
+            errores.append(
+                'No fue posible enviar el correo de verificación. '
+                'Verifica la configuración e inténtalo nuevamente.'
+            )
+
+            return render(
+                request,
+                'app_usuarios/registro.html',
+                {'errores': errores}
+            )
+
         messages.success(
             request,
-            'Tu cuenta fue creada correctamente. Ya puedes iniciar sesión.'
+            'Tu cuenta fue creada. Revisa tu correo electrónico '
+            'y abre el enlace de verificación para activarla.'
         )
 
         return redirect('iniciar_sesion')
 
     return render(request, 'app_usuarios/registro.html')
+
+
+def verificar_correo(request, uidb64, token):
+    try:
+        uid = force_str(urlsafe_base64_decode(uidb64))
+        usuario = User.objects.get(pk=uid)
+
+    except (TypeError, ValueError, OverflowError, User.DoesNotExist):
+        usuario = None
+
+    if usuario is None:
+        messages.error(
+            request,
+            'El enlace de verificación no es válido.'
+        )
+        return redirect('iniciar_sesion')
+
+    if usuario.is_active:
+        messages.info(
+            request,
+            'Tu correo electrónico ya había sido verificado.'
+        )
+        return redirect('iniciar_sesion')
+
+    if default_token_generator.check_token(usuario, token):
+        usuario.is_active = True
+        usuario.save(update_fields=['is_active'])
+
+        messages.success(
+            request,
+            '¡Tu correo fue verificado correctamente! '
+            'Ya puedes iniciar sesión.'
+        )
+
+    else:
+        messages.error(
+            request,
+            'El enlace de verificación no es válido o ha expirado.'
+        )
+
+    return redirect('iniciar_sesion')
 
 
 def iniciar_sesion(request):
@@ -91,10 +177,29 @@ def iniciar_sesion(request):
 
         if usuario is not None:
             login(request, usuario)
-            messages.success(request, '¡Bienvenido a Patitas del Valle!')
+
+            messages.success(
+                request,
+                '¡Bienvenido a Patitas del Valle!'
+            )
+
             return redirect('inicio')
 
-        errores = ['Usuario o contraseña incorrectos.']
+        usuario_pendiente = User.objects.filter(
+            username__iexact=username
+        ).first()
+
+        if (
+            usuario_pendiente
+            and not usuario_pendiente.is_active
+            and usuario_pendiente.check_password(password)
+        ):
+            errores = [
+                'Debes verificar tu correo electrónico antes de iniciar sesión. '
+                'Revisa tu bandeja de entrada.'
+            ]
+        else:
+            errores = ['Usuario o contraseña incorrectos.']
 
         return render(
             request,

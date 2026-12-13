@@ -6,11 +6,11 @@ from django.views.decorators.http import require_POST
 
 from .models import Cita
 from .forms import CitaForm
+from .servicios_correo import enviar_notificacion_reserva
 
 from app_pedidos.carrito import agregar_cita
 
 
-# Muestra las citas del usuario autenticado.
 @login_required
 def listar_citas(request):
     citas = Cita.objects.filter(
@@ -27,7 +27,6 @@ def listar_citas(request):
     )
 
 
-# Permite reservar una cita.
 @login_required
 def reservar_cita(request):
     if request.method == "POST":
@@ -45,10 +44,22 @@ def reservar_cita(request):
             # Agregar la reserva al carrito.
             agregar_cita(request, cita.id)
 
-            messages.success(
-                request,
-                "Tu cita fue reservada correctamente y agregada al carrito."
-            )
+            # Enviar notificación por correo.
+            try:
+                enviar_notificacion_reserva(cita)
+
+                messages.success(
+                    request,
+                    "Tu reserva fue registrada y agregada al carrito. "
+                    "También enviamos una notificación a tu correo."
+                )
+
+            except Exception:
+                messages.warning(
+                    request,
+                    "Tu reserva fue registrada y agregada al carrito, "
+                    "pero no pudimos enviar el correo de notificación."
+                )
 
             return redirect("ver_carrito")
 
@@ -62,7 +73,6 @@ def reservar_cita(request):
     )
 
 
-# Permite cancelar una cita propia.
 @login_required
 @require_POST
 def cancelar_cita(request, id):

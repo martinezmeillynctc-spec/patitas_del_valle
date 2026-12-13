@@ -9,12 +9,16 @@ https://docs.djangoproject.com/en/5.2/topics/settings/
 For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.2/ref/settings/
 """
-
+import os
 from pathlib import Path
+
+from dotenv import load_dotenv
 from django.contrib.messages import constants as mensajes
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+# Cargar variables privadas del archivo .env
+load_dotenv(BASE_DIR / '.env')
 
 
 # Quick-start development settings - unsuitable for production
@@ -209,3 +213,27 @@ JAZZMIN_UI_TWEAKS = {
 }
 
 X_FRAME_OPTIONS = 'SAMEORIGIN'
+
+# =========================================================
+# CONFIGURACIÓN DE CORREO ELECTRÓNICO
+# BREVO
+# =========================================================
+
+# Credenciales privadas cargadas desde .env
+BREVO_API_KEY = os.getenv('BREVO_API_KEY', '')
+BREVO_SENDER_EMAIL = os.getenv('BREVO_SENDER_EMAIL', '')
+BREVO_SENDER_NAME = os.getenv(
+    'BREVO_SENDER_NAME',
+    'Patitas del Valle'
+)
+
+# Dirección del servicio API de Brevo
+BREVO_API_URL = 'https://api.brevo.com/v3/smtp/email'
+
+# Durante el desarrollo, los correos se muestran en la terminal.
+# Más adelante conectaremos el envío real con Brevo.
+EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+
+DEFAULT_FROM_EMAIL = (
+    f'{BREVO_SENDER_NAME} <{BREVO_SENDER_EMAIL}>'
+)
