@@ -32,6 +32,7 @@ ALLOWED_HOSTS = []
 # Application definition
 
 INSTALLED_APPS = [
+    'jazzmin',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -149,3 +150,62 @@ MESSAGE_TAGS = {
 LOGIN_URL = '/iniciar_sesion'
 LOGIN_REDIRECT_URL = '/'
 LOGOUT_REDIRECT_URL = '/'
+
+
+# =========================================================
+# CONFIGURACIÓN DE JAZZMIN
+# PATITAS DEL VALLE
+# =========================================================
+
+JAZZMIN_SETTINGS = {
+    "site_title": "Patitas del Valle | Administración",
+    "site_header": "Patitas del Valle",
+    "site_brand": "Patitas del Valle",
+    "welcome_sign": "Bienvenido al administrador de Patitas del Valle",
+    "site_logo": "img/logo_patitas_del_valle.png",
+    "site_icon": "img/favicon_patitas_del_valle.png",
+    "copyright": "Patitas del Valle",
+
+    # Menú lateral
+    "show_sidebar": True,
+    "navigation_expanded": True,
+
+    # Orden de las aplicaciones
+    "order_with_respect_to": [
+        "app_usuarios",
+        "app_catalogo",
+        "app_pedidos",
+        "app_agenda",
+        "auth",
+    ],
+
+    # Iconos de las aplicaciones
+    "icons": {
+        "app_usuarios": "fas fa-users",
+        "app_catalogo": "fas fa-paw",
+        "app_pedidos": "fas fa-shopping-cart",
+        "app_agenda": "fas fa-calendar-alt",
+        "auth": "fas fa-user-shield",
+        "auth.user": "fas fa-user",
+        "auth.group": "fas fa-users-cog",
+    },
+
+    "default_icon_parents": "fas fa-folder",
+    "default_icon_children": "fas fa-circle",
+
+    # Apariencia
+    "show_ui_builder": False,
+    "show_theme_chooser": False,
+    "related_modal_active": True,
+    "language_chooser": False,
+
+    # Hoja de estilos personalizada
+    "custom_css": "css/admin_jazzmin.css",
+}
+
+JAZZMIN_UI_TWEAKS = {
+    "theme": "flatly",
+    "default_theme_mode": "light",
+}
+
+X_FRAME_OPTIONS = 'SAMEORIGIN'
