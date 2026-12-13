@@ -55,11 +55,18 @@ class Pedido(models.Model):
     total = models.DecimalField(
         max_digits=12,
         decimal_places=2,
-        default=0
+        default=0,
+        validators=[MinValueValidator(0)]
     )
 
     class Meta:
         ordering = ["-creado_en"]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(total__gte=0),
+                name="pedido_total_no_negativo"
+            )
+        ]
 
     def __str__(self):
         return f"Pedido #{self.id} de {self.cliente.username}"
@@ -115,6 +122,14 @@ class DetallePedido(models.Model):
                     | Q(producto__isnull=True, cita__isnull=False)
                 ),
                 name="detalle_pedido_un_solo_tipo"
+            ),
+            models.CheckConstraint(
+                condition=Q(precio_unitario__gte=0),
+                name="detalle_precio_no_negativo"
+            ),
+            models.CheckConstraint(
+                condition=Q(cantidad__gte=1),
+                name="detalle_cantidad_positiva"
             )
         ]
 

@@ -1,8 +1,14 @@
 
 import pytest
+
+from decimal import Decimal
 from django.contrib.auth.models import User
-from .models import Perfil, Mascota
+from django.core.exceptions import ValidationError
+from django.db import IntegrityError, transaction
 from django.urls import reverse
+
+from .models import Perfil, Mascota
+from .forms import MascotaForm
 
 
 @pytest.mark.django_db
@@ -108,6 +114,7 @@ def test_usuario_autenticado_puede_ver_sus_mascotas(client):
     assert respuesta.status_code == 200
     assert b'Luna' in respuesta.content
 
+
 @pytest.mark.django_db
 def test_usuario_solo_puede_ver_sus_mascotas(client):
 
@@ -143,6 +150,7 @@ def test_usuario_solo_puede_ver_sus_mascotas(client):
     assert b'Luna' in respuesta.content
     assert b'Michi' not in respuesta.content
 
+
 @pytest.mark.django_db
 def test_usuario_no_puede_editar_mascota_ajena(client):
 
@@ -170,6 +178,7 @@ def test_usuario_no_puede_editar_mascota_ajena(client):
     )
 
     assert respuesta.status_code == 404
+
 
 @pytest.mark.django_db
 def test_usuario_no_puede_eliminar_mascota_ajena(client):
@@ -225,10 +234,9 @@ def test_usuario_puede_eliminar_su_mascota(client):
     assert respuesta.status_code == 302
     assert not Mascota.objects.filter(id=mascota.id).exists()
 
+
 @pytest.mark.django_db
 def test_formulario_rechaza_edad_mayor_a_50():
-
-    from .forms import MascotaForm
 
     formulario = MascotaForm(data={
         'nombre': 'Luna',
@@ -241,6 +249,7 @@ def test_formulario_rechaza_edad_mayor_a_50():
 
     assert not formulario.is_valid()
     assert 'edad_anios' in formulario.errors
+
 
 @pytest.mark.django_db
 def test_usuario_puede_registrar_mascota(client):
@@ -340,3 +349,80 @@ def test_usuario_sin_sesion_no_puede_editar_mascota(client):
 
     assert respuesta.status_code == 302
     assert respuesta.url.startswith('/iniciar_sesion')
+
+
+# PRUEBAS DE VALIDACIÓN DE EDAD
+
+
+@pytest.mark.django_db
+def test_formulario_acepta_edad_cero():
+
+    formulario = MascotaForm(data={
+        'nombre': 'Luna',
+        'especie': 'PERRO',
+        'edad_anios': 0,
+    })
+
+    assert formulario.is_valid(), formulario.errors
+
+
+@pytest.mark.django_db
+def test_formulario_acepta_edad_50():
+
+    formulario = MascotaForm(data={
+        'nombre': 'Luna',
+        'especie': 'PERRO',
+        'edad_anios': 50,
+    })
+
+    assert formulario.is_valid(), formulario.errors
+
+
+@pytest.mark.django_db
+def test_formulario_rechaza_edad_negativa():
+
+    formulario = MascotaForm(data={
+        'nombre': 'Luna',
+        'especie': 'PERRO',
+        'edad_anios': -1,
+    })
+
+    assert not formulario.is_valid()
+    assert 'edad_anios' in formulario.errors
+
+
+@pytest.mark.django_db
+def test_modelo_rechaza_edad_mayor_a_50():
+
+    usuario = User.objects.create_user(
+        username='usuario_edad',
+        password='ClavePrueba123'
+    )
+
+    mascota = Mascota(
+        propietario=usuario,
+        nombre='Luna',
+        especie='PERRO',
+        edad_anios=51
+    )
+
+    with pytest.raises(ValidationError):
+        mascota.full_clean()
+
+
+@pytest.mark.django_db
+def test_base_datos_rechaza_edad_mayor_a_50():
+
+    usuario = User.objects.create_user(
+        username='usuario_bd',
+        password='ClavePrueba123'
+    )
+
+    with pytest.raises(IntegrityError):
+        with transaction.atomic():
+            Mascota.objects.create(
+                propietario=usuario,
+                nombre='Luna',
+                especie='PERRO',
+                edad_anios=51
+            )

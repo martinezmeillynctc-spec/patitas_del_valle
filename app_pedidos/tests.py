@@ -1,8 +1,9 @@
-
 import pytest
 
 from decimal import Decimal
 from django.contrib.auth.models import User
+from django.core.exceptions import ValidationError
+from django.db import IntegrityError, transaction
 from django.db.models.deletion import ProtectedError
 
 from app_catalogo.models import Categoria, Producto
@@ -453,3 +454,205 @@ def test_operaciones_carrito_requieren_post(
     respuesta = client.get(url)
 
     assert respuesta.status_code == 405
+
+# ==========================================================
+# PRUEBAS DE VALIDACIÓN DE VALORES NUMÉRICOS
+# ==========================================================
+
+# Comprueba que el total de un pedido no pueda ser negativo.
+@pytest.mark.django_db
+def test_pedido_no_acepta_total_negativo():
+
+    cliente = User.objects.create_user(
+        username="cliente_total_negativo",
+        password="ClavePrueba123"
+    )
+
+    pedido = Pedido(
+        cliente=cliente,
+        direccion_entrega="Calle 10",
+        total=Decimal("-1000.00")
+    )
+
+    with pytest.raises(ValidationError):
+        pedido.full_clean()
+
+
+# Comprueba que un pedido sí pueda tener total igual a cero.
+@pytest.mark.django_db
+def test_pedido_acepta_total_cero():
+
+    cliente = User.objects.create_user(
+        username="cliente_total_cero",
+        password="ClavePrueba123"
+    )
+
+    pedido = Pedido(
+        cliente=cliente,
+        direccion_entrega="Calle 10",
+        total=Decimal("0.00")
+    )
+
+    pedido.full_clean()
+
+    assert pedido.total == Decimal("0.00")
+
+
+# Comprueba que la base de datos impida guardar un total negativo.
+@pytest.mark.django_db
+def test_base_datos_rechaza_total_negativo():
+
+    cliente = User.objects.create_user(
+        username="cliente_db_total",
+        password="ClavePrueba123"
+    )
+
+    with pytest.raises(IntegrityError):
+        with transaction.atomic():
+            Pedido.objects.create(
+                cliente=cliente,
+                direccion_entrega="Calle 10",
+                total=Decimal("-500.00")
+            )
+
+
+# Comprueba que el precio unitario no pueda ser negativo.
+@pytest.mark.django_db
+def test_detalle_no_acepta_precio_unitario_negativo():
+
+    cliente = User.objects.create_user(
+        username="cliente_precio_negativo",
+        password="ClavePrueba123"
+    )
+
+    categoria = Categoria.objects.create(
+        nombre="Categoría precio negativo"
+    )
+
+    producto = Producto.objects.create(
+        nombre="Producto de prueba",
+        precio=Decimal("10000.00"),
+        categoria=categoria
+    )
+
+    pedido = Pedido.objects.create(
+        cliente=cliente,
+        direccion_entrega="Calle 10"
+    )
+
+    detalle = DetallePedido(
+        pedido=pedido,
+        producto=producto,
+        nombre_producto=producto.nombre,
+        precio_unitario=Decimal("-100.00"),
+        cantidad=1
+    )
+
+    with pytest.raises(ValidationError):
+        detalle.full_clean()
+
+
+# Comprueba que la cantidad de un detalle no pueda ser cero.
+@pytest.mark.django_db
+def test_detalle_no_acepta_cantidad_cero():
+
+    cliente = User.objects.create_user(
+        username="cliente_cantidad_cero",
+        password="ClavePrueba123"
+    )
+
+    categoria = Categoria.objects.create(
+        nombre="Categoría cantidad cero"
+    )
+
+    producto = Producto.objects.create(
+        nombre="Producto de prueba",
+        precio=Decimal("10000.00"),
+        categoria=categoria
+    )
+
+    pedido = Pedido.objects.create(
+        cliente=cliente,
+        direccion_entrega="Calle 10"
+    )
+
+    detalle = DetallePedido(
+        pedido=pedido,
+        producto=producto,
+        nombre_producto=producto.nombre,
+        precio_unitario=Decimal("10000.00"),
+        cantidad=0
+    )
+
+    with pytest.raises(ValidationError):
+        detalle.full_clean()
+
+
+# Comprueba que la base de datos impida guardar un precio negativo.
+@pytest.mark.django_db
+def test_base_datos_rechaza_precio_unitario_negativo():
+
+    cliente = User.objects.create_user(
+        username="cliente_db_precio",
+        password="ClavePrueba123"
+    )
+
+    categoria = Categoria.objects.create(
+        nombre="Categoría DB precio"
+    )
+
+    producto = Producto.objects.create(
+        nombre="Producto de prueba",
+        precio=Decimal("10000.00"),
+        categoria=categoria
+    )
+
+    pedido = Pedido.objects.create(
+        cliente=cliente,
+        direccion_entrega="Calle 10"
+    )
+
+    with pytest.raises(IntegrityError):
+        with transaction.atomic():
+            DetallePedido.objects.create(
+                pedido=pedido,
+                producto=producto,
+                nombre_producto=producto.nombre,
+                precio_unitario=Decimal("-100.00"),
+                cantidad=1
+            )
+
+
+# Comprueba que la base de datos impida guardar cantidad cero.
+@pytest.mark.django_db
+def test_base_datos_rechaza_cantidad_cero():
+
+    cliente = User.objects.create_user(
+        username="cliente_db_cantidad",
+        password="ClavePrueba123"
+    )
+
+    categoria = Categoria.objects.create(
+        nombre="Categoría DB cantidad"
+    )
+
+    producto = Producto.objects.create(
+        nombre="Producto de prueba",
+        precio=Decimal("10000.00"),
+        categoria=categoria
+    )
+
+    pedido = Pedido.objects.create(
+        cliente=cliente,
+        direccion_entrega="Calle 10"
+    )
+
+    with pytest.raises(IntegrityError):
+        with transaction.atomic():
+            DetallePedido.objects.create(
+                pedido=pedido,
+                producto=producto,
+                nombre_producto=producto.nombre,
+                precio_unitario=Decimal("10000.00"),
+                cantidad=0
+            )

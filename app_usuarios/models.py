@@ -1,6 +1,8 @@
 
 from django.conf import settings
 from django.db import models
+from django.db.models import Q
+from django.core.validators import MinValueValidator, MaxValueValidator
 
 
 class Perfil(models.Model):
@@ -63,6 +65,10 @@ class Mascota(models.Model):
 
     edad_anios = models.PositiveSmallIntegerField(
         default=1,
+        validators=[
+            MinValueValidator(0),
+            MaxValueValidator(50)
+        ],
         verbose_name='Edad (años)'
     )
 
@@ -80,6 +86,14 @@ class Mascota(models.Model):
     )
 
     fecha_registro = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(edad_anios__gte=0) & Q(edad_anios__lte=50),
+                name='mascota_edad_entre_0_y_50'
+            )
+        ]
 
     def __str__(self):
         return f'{self.nombre} ({self.get_especie_display()})'

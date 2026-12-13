@@ -1,5 +1,7 @@
 import pytest
 
+from django.core.exceptions import ValidationError
+from django.db import IntegrityError, transaction
 from datetime import date, time
 from django.contrib.auth.models import User
 from django.db.models.deletion import ProtectedError
@@ -310,3 +312,80 @@ def test_no_eliminar_cliente_con_citas():
 
     with pytest.raises(ProtectedError):
         cliente.delete()
+
+
+# ==========================================================
+# PRUEBAS DE VALIDACIÓN DEL DÍA DE LA SEMANA
+# ==========================================================
+
+# Comprueba que el día lunes (1) sea válido.
+@pytest.mark.django_db
+def test_horario_acepta_dia_minimo():
+
+    horario = Horario(
+        dia=1,
+        hora_apertura=time(8, 0),
+        hora_cierre=time(17, 0)
+    )
+
+    horario.full_clean()
+
+    assert horario.dia == 1
+
+
+# Comprueba que el día domingo (7) sea válido.
+@pytest.mark.django_db
+def test_horario_acepta_dia_maximo():
+
+    horario = Horario(
+        dia=7,
+        hora_apertura=time(8, 0),
+        hora_cierre=time(17, 0)
+    )
+
+    horario.full_clean()
+
+    assert horario.dia == 7
+
+
+# Comprueba que Django rechace el día 0.
+@pytest.mark.django_db
+def test_horario_rechaza_dia_cero():
+
+    horario = Horario(
+        dia=0,
+        hora_apertura=time(8, 0),
+        hora_cierre=time(17, 0)
+    )
+
+    with pytest.raises(ValidationError):
+        horario.full_clean()
+
+
+# Comprueba que Django rechace el día 8.
+@pytest.mark.django_db
+def test_horario_rechaza_dia_ocho():
+
+    horario = Horario(
+        dia=8,
+        hora_apertura=time(8, 0),
+        hora_cierre=time(17, 0)
+    )
+
+    with pytest.raises(ValidationError):
+        horario.full_clean()
+
+
+# Comprueba que la base de datos rechace días fuera del rango.
+@pytest.mark.django_db
+@pytest.mark.parametrize("dia_invalido", [0, 8])
+def test_base_datos_rechaza_dias_fuera_del_rango(dia_invalido):
+
+    with pytest.raises(IntegrityError):
+        with transaction.atomic():
+            Horario.objects.create(
+                dia=dia_invalido,
+                hora_apertura=time(8, 0),
+                hora_cierre=time(17, 0)
+            )
+

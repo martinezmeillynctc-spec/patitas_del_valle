@@ -41,6 +41,11 @@ class MascotaForm(forms.ModelForm):
     def clean_edad_anios(self):
         edad = self.cleaned_data['edad_anios']
 
+        if edad < 0:
+            raise forms.ValidationError(
+                'La edad no puede ser negativa.'
+            )
+
         if edad > 50:
             raise forms.ValidationError(
                 'La edad no puede superar los 50 años.'

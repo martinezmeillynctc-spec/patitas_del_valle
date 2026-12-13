@@ -1,6 +1,8 @@
 
 from django.conf import settings
 from django.db import models
+from django.db.models import Q
+from django.core.validators import MinValueValidator, MaxValueValidator
 
 from app_catalogo.models import Servicio
 from app_usuarios.models import Mascota
@@ -21,7 +23,11 @@ class Horario(models.Model):
 
     dia = models.PositiveSmallIntegerField(
         choices=DIAS_SEMANA,
-        unique=True
+        unique=True,
+        validators=[
+            MinValueValidator(1),
+            MaxValueValidator(7)
+        ]
     )
 
     hora_apertura = models.TimeField()
@@ -32,6 +38,12 @@ class Horario(models.Model):
         ordering = ["dia"]
         verbose_name = "Horario"
         verbose_name_plural = "Horarios"
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(dia__gte=1) & Q(dia__lte=7),
+                name="horario_dia_entre_1_y_7"
+            )
+        ]
 
     def __str__(self):
         return f"{self.get_dia_display()}: {self.hora_apertura} - {self.hora_cierre}"

@@ -2,6 +2,8 @@
 import pytest
 
 from decimal import Decimal
+from django.core.exceptions import ValidationError
+from django.db import IntegrityError, transaction
 from django.db.models.deletion import ProtectedError
 
 from .models import Categoria, Producto, Servicio
@@ -128,7 +130,6 @@ def test_productos_se_ordenan_por_nombre():
     assert productos == ['Arnés', 'Collar']
 
 
-
 @pytest.mark.django_db
 def test_servicios_se_ordenan_por_tipo_y_nombre():
 
@@ -152,3 +153,118 @@ def test_servicios_se_ordenan_por_tipo_y_nombre():
         'Paseo de mascotas',
         'Baño para mascotas'
     ]
+
+
+# PRUEBAS DE VALIDACIÓN DE VALORES NUMÉRICOS
+
+
+@pytest.mark.django_db
+def test_producto_no_acepta_precio_negativo():
+
+    categoria = Categoria.objects.create(nombre='Accesorios')
+
+    producto = Producto(
+        nombre='Collar',
+        precio=Decimal('-100.00'),
+        categoria=categoria
+    )
+
+    with pytest.raises(ValidationError):
+        producto.full_clean()
+
+
+@pytest.mark.django_db
+def test_producto_acepta_precio_cero():
+
+    categoria = Categoria.objects.create(nombre='Accesorios')
+
+    producto = Producto(
+        nombre='Collar',
+        precio=Decimal('0.00'),
+        categoria=categoria
+    )
+
+    producto.full_clean()
+
+
+@pytest.mark.django_db
+def test_producto_no_acepta_stock_negativo():
+
+    categoria = Categoria.objects.create(nombre='Accesorios')
+
+    producto = Producto(
+        nombre='Collar',
+        precio=Decimal('10000.00'),
+        stock=-1,
+        categoria=categoria
+    )
+
+    with pytest.raises(ValidationError):
+        producto.full_clean()
+
+
+@pytest.mark.django_db
+def test_base_datos_no_acepta_stock_negativo():
+
+    categoria = Categoria.objects.create(nombre='Accesorios')
+
+    with pytest.raises(IntegrityError):
+        with transaction.atomic():
+            Producto.objects.create(
+                nombre='Collar',
+                precio=Decimal('10000.00'),
+                stock=-1,
+                categoria=categoria
+            )
+
+
+@pytest.mark.django_db
+def test_servicio_no_acepta_precio_negativo():
+
+    servicio = Servicio(
+        nombre='Baño para mascotas',
+        tipo='PELUQUERIA',
+        precio=Decimal('-100.00')
+    )
+
+    with pytest.raises(ValidationError):
+        servicio.full_clean()
+
+
+@pytest.mark.django_db
+def test_servicio_acepta_precio_cero():
+
+    servicio = Servicio(
+        nombre='Baño para mascotas',
+        tipo='PELUQUERIA',
+        precio=Decimal('0.00')
+    )
+
+    servicio.full_clean()
+
+
+@pytest.mark.django_db
+def test_servicio_no_acepta_duracion_cero():
+
+    servicio = Servicio(
+        nombre='Baño para mascotas',
+        tipo='PELUQUERIA',
+        precio=Decimal('45000.00'),
+        duracion_minutos=0
+    )
+
+    with pytest.raises(ValidationError):
+        servicio.full_clean()
+
+
+@pytest.mark.django_db
+def test_base_datos_no_acepta_duracion_cero():
+
+    with pytest.raises(IntegrityError):
+        with transaction.atomic():
+            Servicio.objects.create(
+                nombre='Baño para mascotas',
+                tipo='PELUQUERIA',
+                precio=Decimal('45000.00'),
+                duracion_minutos=0
+            )
