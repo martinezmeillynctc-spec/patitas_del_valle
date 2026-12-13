@@ -26,6 +26,12 @@ urlpatterns = [
     ),
 
     path(
+        "carrito/quitar-cita/<int:id>/",
+        views.quitar_cita_del_carrito,
+        name="quitar_cita_del_carrito"
+    ),
+
+    path(
         "carrito/vaciar/",
         views.vaciar_carrito,
         name="vaciar_carrito"

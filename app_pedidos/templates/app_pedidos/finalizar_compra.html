@@ -2,7 +2,7 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block titulo %}Finalizar compra | Patitas del Valle{% endblock %}
+{% block titulo %}Finalizar pedido | Patitas del Valle{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/pedidos.css' %}">
@@ -15,23 +15,35 @@
     <header class="encabezado-seccion">
         <span class="pedidos-etiqueta">ESTÁS A UN PASO</span>
 
-        <h1>Finalizar compra</h1>
-
-        <p>
-            Completa los datos de entrega y prepara todo para consentir a tu mascota.
-        </p>
+        {% if formulario.direccion_entrega.field.required %}
+            <h1>Finalizar compra</h1>
+            <p>
+                Completa los datos de entrega y prepara todo para consentir a tu mascota.
+            </p>
+        {% else %}
+            <h1>Confirmar reserva</h1>
+            <p>
+                Revisa los datos del servicio y completa la confirmación.
+            </p>
+        {% endif %}
     </header>
 
     <div class="finalizar-compra-layout">
 
+        <!-- FORMULARIO -->
         <div class="pedido-formulario">
 
             <div class="finalizar-encabezado">
                 <span class="finalizar-icono">♡</span>
 
                 <div>
-                    <h2>Datos de entrega</h2>
-                    <p>Cuéntanos dónde recibirás tu pedido.</p>
+                    {% if formulario.direccion_entrega.field.required %}
+                        <h2>Datos de entrega</h2>
+                        <p>Cuéntanos dónde recibirás tu pedido.</p>
+                    {% else %}
+                        <h2>Datos de confirmación</h2>
+                        <p>Completa la información para continuar.</p>
+                    {% endif %}
                 </div>
             </div>
 
@@ -40,25 +52,29 @@
 
                 {% for campo in formulario %}
 
-                    <div class="campo-pedido">
+                    {% if campo.name != "direccion_entrega" or formulario.direccion_entrega.field.required %}
 
-                        <label for="{{ campo.id_for_label }}">
-                            {{ campo.label }}
-                        </label>
+                        <div class="campo-pedido">
 
-                        {{ campo }}
+                            <label for="{{ campo.id_for_label }}">
+                                {{ campo.label }}
+                            </label>
 
-                        {% if campo.help_text %}
-                            <small class="ayuda-campo">
-                                {{ campo.help_text }}
-                            </small>
-                        {% endif %}
+                            {{ campo }}
 
-                        {% for error in campo.errors %}
-                            <p class="error-campo">{{ error }}</p>
-                        {% endfor %}
+                            {% if campo.help_text %}
+                                <small class="ayuda-campo">
+                                    {{ campo.help_text }}
+                                </small>
+                            {% endif %}
 
-                    </div>
+                            {% for error in campo.errors %}
+                                <p class="error-campo">{{ error }}</p>
+                            {% endfor %}
+
+                        </div>
+
+                    {% endif %}
 
                 {% endfor %}
 
@@ -73,7 +89,13 @@
                 <div class="finalizar-acciones">
 
                     <button type="submit" class="boton-pedido">
-                        Confirmar compra
+
+                        {% if formulario.direccion_entrega.field.required %}
+                            Confirmar compra
+                        {% else %}
+                            Confirmar pedido y reserva
+                        {% endif %}
+
                         <span>→</span>
                     </button>
 
@@ -87,14 +109,15 @@
 
         </div>
 
+        <!-- RESUMEN -->
         <aside class="pedido-resumen">
 
             <div class="resumen-encabezado">
                 <span class="resumen-icono">🐾</span>
 
                 <div>
-                    <h2>Resumen de compra</h2>
-                    <p>Estos son los productos seleccionados.</p>
+                    <h2>Resumen de tu pedido</h2>
+                    <p>Revisa los productos y servicios seleccionados.</p>
                 </div>
             </div>
 
@@ -105,13 +128,44 @@
                     <div class="pedido-resumen-item">
 
                         <div>
-                            <span class="resumen-producto-nombre">
-                                {{ item.producto.nombre }}
-                            </span>
 
-                            <span class="resumen-producto-cantidad">
-                                Cantidad: {{ item.cantidad }}
-                            </span>
+                            {% if item.tipo == "producto" %}
+
+                                <span class="resumen-producto-nombre">
+                                    {{ item.producto.nombre }}
+                                </span>
+
+                                <span class="resumen-producto-cantidad">
+                                    Cantidad: {{ item.cantidad }}
+                                </span>
+
+                            {% elif item.tipo == "reserva" %}
+
+                                <span class="resumen-producto-nombre">
+                                    {{ item.cita.servicio.nombre }}
+                                </span>
+
+                                <span class="resumen-producto-cantidad">
+                                    Tipo: Reserva de servicio
+                                </span>
+
+                                <span class="resumen-producto-cantidad">
+                                    Mascota: {{ item.cita.mascota.nombre }}
+                                </span>
+
+                                <span class="resumen-producto-cantidad">
+                                    Fecha: {{ item.cita.fecha|date:"d/m/Y" }}
+                                </span>
+
+                                <span class="resumen-producto-cantidad">
+                                    Horario:
+                                    {{ item.cita.hora_inicio|time:"H:i" }}
+                                    -
+                                    {{ item.cita.hora_fin|time:"H:i" }}
+                                </span>
+
+                            {% endif %}
+
                         </div>
 
                         <strong>
@@ -123,7 +177,7 @@
                 {% empty %}
 
                     <p class="resumen-sin-productos">
-                        No hay productos en el carrito.
+                        No hay productos ni reservas en el carrito.
                     </p>
 
                 {% endfor %}
@@ -131,12 +185,13 @@
             </div>
 
             <div class="pedido-total">
-                <span>Total de tu compra</span>
+                <span>Total de tu pedido</span>
                 <strong>${{ total|floatformat:2 }}</strong>
             </div>
 
             <p class="resumen-nota">
-                Gracias por elegir Patitas del Valle. Cada compra es una forma de cuidar a quienes más queremos.
+                Gracias por elegir Patitas del Valle. Cada compra y cada reserva
+                son una forma de cuidar a quienes más queremos.
             </p>
 
         </aside>

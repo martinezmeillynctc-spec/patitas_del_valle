@@ -4,7 +4,7 @@ from django import forms
 from .models import Pedido
 
 
-# Formulario para finalizar una compra.
+# Formulario para finalizar una compra o confirmar reservas.
 class PedidoForm(forms.ModelForm):
 
     class Meta:
@@ -32,7 +32,19 @@ class PedidoForm(forms.ModelForm):
             "notas": forms.Textarea(
                 attrs={
                     "rows": 3,
-                    "placeholder": "Indicaciones adicionales para la entrega",
+                    "placeholder": "Indicaciones adicionales",
                 }
             ),
         }
+
+    def __init__(self, *args, requiere_direccion=True, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        # La dirección solamente es obligatoria
+        # cuando el carrito contiene productos.
+        self.fields["direccion_entrega"].required = requiere_direccion
+
+        if not requiere_direccion:
+            self.fields["direccion_entrega"].help_text = (
+                "No necesitas dirección de entrega para reservar un servicio."
+            )

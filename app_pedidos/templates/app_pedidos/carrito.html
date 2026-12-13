@@ -12,15 +12,14 @@
 
 <section class="pedidos-contenedor">
 
-    <!-- Encabezado -->
     <header class="encabezado-seccion">
-        <span class="pedidos-etiqueta">TU COMPRA</span>
+        <span class="pedidos-etiqueta">TU COMPRA Y TUS RESERVAS</span>
 
-        <h1>Mi carrito de compras</h1>
+        <h1>Mi carrito</h1>
 
         <p>
-            Revisa los productos que has seleccionado
-            antes de finalizar tu compra.
+            Revisa los productos y servicios que has seleccionado
+            antes de finalizar tu pedido.
         </p>
     </header>
 
@@ -28,99 +27,174 @@
 
         <div class="carrito-layout">
 
-            <!-- Productos -->
             <div class="carrito-productos">
 
                 {% for item in items %}
 
-                    <article class="carrito-producto">
+                    {% if item.tipo == "producto" %}
 
-                        <div class="carrito-producto-imagen">
+                        <!-- PRODUCTO -->
+                        <article class="carrito-producto">
 
-                            {% if item.producto.imagen %}
-                                <img
-                                    src="{{ item.producto.imagen.url }}"
-                                    alt="{{ item.producto.nombre }}"
-                                >
-                            {% else %}
-                                <div class="imagen-sin-producto">
-                                    <span>🐾</span>
-                                    <p>Imagen próximamente</p>
-                                </div>
-                            {% endif %}
+                            <div class="carrito-producto-imagen">
 
-                        </div>
-
-                        <div class="carrito-producto-info">
-
-                            <span class="carrito-producto-etiqueta">
-                                PRODUCTO SELECCIONADO
-                            </span>
-
-                            <h2>{{ item.producto.nombre }}</h2>
-
-                            <p class="producto-precio">
-                                Precio unitario:
-                                <strong>${{ item.producto.precio|floatformat:0 }}</strong>
-                            </p>
-
-                            <p class="producto-subtotal">
-                                Subtotal:
-                                <strong>${{ item.subtotal|floatformat:0 }}</strong>
-                            </p>
-
-                            <div class="carrito-acciones">
-
-                                <form
-                                    method="POST"
-                                    action="{% url 'actualizar_carrito' item.producto.id %}"
-                                    class="formulario-cantidad"
-                                >
-                                    {% csrf_token %}
-
-                                    <label for="cantidad-{{ item.producto.id }}">
-                                        Cantidad:
-                                    </label>
-
-                                    <input
-                                        type="number"
-                                        id="cantidad-{{ item.producto.id }}"
-                                        name="cantidad"
-                                        value="{{ item.cantidad }}"
-                                        min="1"
-                                        max="{{ item.producto.stock }}"
-                                        required
+                                {% if item.producto.imagen %}
+                                    <img
+                                        src="{{ item.producto.imagen.url }}"
+                                        alt="{{ item.producto.nombre }}"
                                     >
-
-                                    <button type="submit" class="boton-secundario">
-                                        Actualizar
-                                    </button>
-
-                                </form>
-
-                                <form
-                                    method="POST"
-                                    action="{% url 'quitar_del_carrito' item.producto.id %}"
-                                >
-                                    {% csrf_token %}
-
-                                    <button type="submit" class="boton-eliminar">
-                                        Retirar producto
-                                    </button>
-
-                                </form>
+                                {% else %}
+                                    <div class="imagen-sin-producto">
+                                        <span>🐾</span>
+                                        <p>Imagen próximamente</p>
+                                    </div>
+                                {% endif %}
 
                             </div>
 
-                        </div>
+                            <div class="carrito-producto-info">
 
-                    </article>
+                                <span class="carrito-producto-etiqueta">
+                                    PRODUCTO SELECCIONADO
+                                </span>
+
+                                <h2>{{ item.producto.nombre }}</h2>
+
+                                <p class="producto-precio">
+                                    Precio unitario:
+                                    <strong>${{ item.precio_unitario|floatformat:0 }}</strong>
+                                </p>
+
+                                <p>
+                                    Cantidad:
+                                    <strong>{{ item.cantidad }}</strong>
+                                </p>
+
+                                <p class="producto-subtotal">
+                                    Subtotal:
+                                    <strong>${{ item.subtotal|floatformat:0 }}</strong>
+                                </p>
+
+                                <div class="carrito-acciones">
+
+                                    <form
+                                        method="POST"
+                                        action="{% url 'actualizar_carrito' item.producto.id %}"
+                                        class="formulario-cantidad"
+                                    >
+                                        {% csrf_token %}
+
+                                        <label for="cantidad-{{ item.producto.id }}">
+                                            Cantidad:
+                                        </label>
+
+                                        <input
+                                            type="number"
+                                            id="cantidad-{{ item.producto.id }}"
+                                            name="cantidad"
+                                            value="{{ item.cantidad }}"
+                                            min="1"
+                                            max="{{ item.producto.stock }}"
+                                            required
+                                        >
+
+                                        <button type="submit" class="boton-secundario">
+                                            Actualizar
+                                        </button>
+                                    </form>
+
+                                    <form
+                                        method="POST"
+                                        action="{% url 'quitar_del_carrito' item.producto.id %}"
+                                    >
+                                        {% csrf_token %}
+
+                                        <button type="submit" class="boton-eliminar">
+                                            Retirar producto
+                                        </button>
+                                    </form>
+
+                                </div>
+
+                            </div>
+
+                        </article>
+
+                    {% elif item.tipo == "reserva" %}
+
+                        <!-- RESERVA -->
+                        <article class="carrito-producto carrito-reserva">
+
+                            <div class="carrito-producto-imagen">
+                                <div class="imagen-sin-producto">
+                                    <span>🐾</span>
+                                    <p>Servicio reservado</p>
+                                </div>
+                            </div>
+
+                            <div class="carrito-producto-info">
+
+                                <span class="carrito-producto-etiqueta">
+                                    RESERVA DE SERVICIO
+                                </span>
+
+                                <h2>{{ item.cita.servicio.nombre }}</h2>
+
+                                <p>
+                                    Mascota:
+                                    <strong>{{ item.cita.mascota.nombre }}</strong>
+                                </p>
+
+                                <p>
+                                    Fecha:
+                                    <strong>{{ item.cita.fecha|date:"d/m/Y" }}</strong>
+                                </p>
+
+                                <p>
+                                    Horario:
+                                    <strong>
+                                        {{ item.cita.hora_inicio|time:"H:i" }}
+                                        -
+                                        {{ item.cita.hora_fin|time:"H:i" }}
+                                    </strong>
+                                </p>
+
+                                <p>
+                                    Estado:
+                                    <strong>{{ item.cita.get_estado_display }}</strong>
+                                </p>
+
+                                <p class="producto-subtotal">
+                                    Precio del servicio:
+                                    <strong>${{ item.precio_unitario|floatformat:0 }}</strong>
+                                </p>
+
+                                <div class="carrito-acciones">
+
+                                    <form
+                                        method="POST"
+                                        action="{% url 'quitar_cita_del_carrito' item.cita.id %}"
+                                    >
+                                        {% csrf_token %}
+
+                                        <button type="submit" class="boton-eliminar">
+                                            Retirar reserva
+                                        </button>
+                                    </form>
+
+                                </div>
+
+                            </div>
+
+                        </article>
+
+                    {% endif %}
 
                 {% endfor %}
 
             </div>
 
-            <!-- Resumen -->
+            <!-- RESUMEN -->
             <aside class="carrito-resumen">
 
                 <div class="carrito-resumen-icono">🐾</div>
@@ -128,7 +202,7 @@
                 <h2>Resumen de compra</h2>
 
                 <div class="resumen-linea">
-                    <span>Productos:</span>
+                    <span>Productos y reservas:</span>
                     <strong>{{ items|length }}</strong>
                 </div>
 
@@ -140,14 +214,14 @@
                 {% if user.is_authenticated %}
 
                     <a href="{% url 'finalizar_compra' %}" class="boton-pedido">
-                        Finalizar compra
+                        Continuar
                         <span>→</span>
                     </a>
 
                 {% else %}
 
                     <p class="mensaje-carrito">
-                        Para finalizar tu compra debes iniciar sesión.
+                        Para continuar debes iniciar sesión.
                     </p>
 
                     <a href="{% url 'iniciar_sesion' %}" class="boton-pedido">
@@ -186,9 +260,8 @@
             <h2>Tu carrito está vacío</h2>
 
             <p>
-                Todavía no has agregado productos.
-                Explora nuestro catálogo y encuentra lo que necesitas
-                para el bienestar de tu mascota.
+                Todavía no has agregado productos ni reservado servicios.
+                Explora nuestro catálogo o agenda una cita para tu mascota.
             </p>
 
             <a href="{% url 'listar_productos' %}" class="boton-pedido">
