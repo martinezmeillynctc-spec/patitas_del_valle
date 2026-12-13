@@ -7,6 +7,8 @@ from django.views.decorators.http import require_POST
 from .models import Cita
 from .forms import CitaForm
 
+from app_pedidos.carrito import agregar_cita
+
 
 # Muestra las citas del usuario autenticado.
 @login_required
@@ -40,12 +42,15 @@ def reservar_cita(request):
             cita.hora_fin = formulario.hora_fin_calculada
             cita.save()
 
+            # Agregar la reserva al carrito.
+            agregar_cita(request, cita.id)
+
             messages.success(
                 request,
-                "Tu cita fue reservada correctamente."
+                "Tu cita fue reservada correctamente y agregada al carrito."
             )
 
-            return redirect("listar_citas")
+            return redirect("ver_carrito")
 
     else:
         formulario = CitaForm(usuario=request.user)
