@@ -26,3 +26,9 @@ staticfiles/
 # Archivos del sistema operativo
 .DS_Store
 Thumbs.db
+
+# Copia de seguridad local
+respaldo_media_patitas.zip
+
+# Copia de seguridad local
+respaldo_media_patitas.zip
